@@ -1,0 +1,36 @@
+MIT License
+
+Copyright (c) 2026 Stop the Express: Expreso del Roca contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+This is an unofficial, non-commercial homage to the 1983 arcade game
+"Stop the Express" (Hudson Soft / Sinclair Research). No original game code,
+sprites, music or other assets from the 1983 release are included.
+
+The MIT license above covers the source code, procedural 3D art, textures,
+UI, text and synthesised sound effects created for this project. It does NOT
+cover the eight background-music recordings in public/audio/music/, which are
+third-party works by Kevin MacLeod and Jesse Spillane distributed under
+Creative Commons Attribution 4.0 International (CC BY 4.0) and edited for
+this game. Other third-party dependencies (Three.js, pixelfx, fonts, dev
+tooling) also keep their own licenses. Full attribution, source links and a
+list of changes are in CREDITS.md and public/audio/music/CREDITS.txt.

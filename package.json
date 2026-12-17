@@ -1,0 +1,38 @@
+{
+  "name": "stop-the-express-expreso-del-roca",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Stop the Express: Expreso del Roca — arcade 3D side-scroller inspirado en Stop the Express (1983), ambientado en el servicio Constitución–Mar del Plata del FCG Roca.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "node tests/e2e/playtest.mjs",
+    "test:preview": "vite build && node tests/e2e/smoke-preview.mjs",
+    "playtest": "node tests/e2e/playtest.mjs",
+    "check": "vitest run && vite build"
+  },
+  "keywords": [
+    "threejs",
+    "game",
+    "arcade",
+    "trenes-argentinos",
+    "ferrocarril-roca",
+    "stop-the-express"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource/bungee": "^5.3.1",
+    "pixelfx": "github:patch-gg/pixelfx",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  }
+}

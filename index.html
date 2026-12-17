@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+    <meta name="theme-color" content="#071326" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23071326'/%3E%3Ccircle cx='32' cy='27' r='17' fill='%23ffcf4a'/%3E%3Cpath d='M12 46c8-8 16-8 22-2 5-7 12-9 18-5l-3 12H16z' fill='%235fbcec'/%3E%3Ccircle cx='47' cy='17' r='4' fill='%23f6eedf'/%3E%3C/svg%3E"
+    />
+    <meta
+      name="description"
+      content="STOP THE EXPRESS: Expreso del Roca — arcade 3D inspirado en Stop the Express (1983) ambientado en el servicio Constitución–Mar del Plata del FCG Roca."
+    />
+    <title>STOP THE EXPRESS · Expreso del Roca</title>
+  </head>
+  <body>
+    <div id="app" data-screen="loading">
+      <div id="stage">
+        <canvas id="game-canvas" aria-label="Escena 3D del Expreso del Roca"></canvas>
+        <div id="vignette" aria-hidden="true"></div>
+        <div id="grain" aria-hidden="true"></div>
+        <canvas id="fx-canvas" width="320" height="180" aria-hidden="true"></canvas>
+        <canvas id="transition-canvas" width="320" height="180" aria-hidden="true"></canvas>
+        <div id="hurt-flash" aria-hidden="true"></div>
+        <div id="popups" aria-hidden="true"></div>
+        <div id="world-prompt" class="world-prompt" hidden>
+          <span class="keycap">E</span><span class="prompt-label">ACCIÓN</span>
+        </div>
+        <div id="threat" class="threat" hidden aria-hidden="true">
+          <span class="threat-arrow">◀</span>
+          <span class="threat-copy"><strong>¡ROJO ATRÁS!</strong><small>Patealo con E o saltá encima</small></span>
+        </div>
+      </div>
+
+      <!-- ===================================================== HUD -->
+      <header id="hud" class="hud" hidden aria-label="Tablero de juego">
+        <div class="hud-top">
+          <div class="hud-service">
+            <div class="hud-brand" aria-hidden="true"><span>ROCA</span></div>
+            <div class="hud-service-copy">
+              <span class="hud-kicker">SERVICIO <b id="hud-service">305</b></span>
+              <div class="hud-stage-row">
+                <strong id="hud-stage">TECHOS</strong>
+                <span class="hud-sep">·</span>
+                <span id="hud-car">Coche 10/10</span>
+              </div>
+              <span class="hud-route-region" id="hud-region">Constitución · km 0</span>
+            </div>
+          </div>
+
+          <div class="hud-route" aria-label="Progreso del viaje">
+            <div class="route-head">
+              <span class="route-end">CONSTITUCIÓN</span>
+              <span class="route-next" id="hud-next">Próxima: Temperley</span>
+              <span class="route-end">MAR DEL PLATA</span>
+            </div>
+            <div class="route-track">
+              <div class="route-fill" id="route-fill"></div>
+              <div class="route-ticks" id="route-ticks" aria-hidden="true"></div>
+              <div class="route-train" id="route-train" aria-hidden="true">
+                <svg viewBox="0 0 34 18" width="34" height="18"><path d="M2 13h24l5-5h-9l-2-4H8L5 9H2z" fill="#ffcf4a" stroke="#071326" stroke-width="2" stroke-linejoin="round"/><circle cx="10" cy="14" r="3" fill="#071326" stroke="#fff0c8" stroke-width="1.5"/><circle cx="23" cy="14" r="3" fill="#071326" stroke="#fff0c8" stroke-width="1.5"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-stats">
+            <div class="hud-hearts" id="hud-hearts" aria-label="Vidas"></div>
+            <div class="hud-score-wrap">
+              <span class="hud-label">PUNTAJE</span>
+              <strong class="hud-score" id="hud-score">000000</strong>
+            </div>
+            <div class="hud-combo" id="hud-combo" aria-label="Combo">
+              <span class="combo-x" id="hud-combo-x">x1</span>
+              <span class="combo-copy">COMBO</span>
+              <span class="combo-bar"><i id="hud-combo-bar"></i></span>
+            </div>
+            <button id="btn-pause" class="icon-btn hud-pause" type="button" aria-label="Pausa (Esc)">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="hud-sub">
+          <div class="hud-chips">
+            <span class="hud-chip" id="hud-difficulty">GUARDA</span>
+            <span class="hud-chip" id="hud-time">00:00</span>
+            <span class="hud-chip" id="hud-round">SERVICIO 1/∞</span>
+          </div>
+          <div class="hud-power">
+            <div class="power-chip" id="chip-bird">
+              <span class="power-ico" aria-hidden="true">
+                <svg viewBox="0 0 32 24" width="26" height="20"><path d="M2 14c6-8 13-9 19-4l7-5-2 7 4 4-8-1c-5 5-13 5-20-1z" fill="currentColor"/><circle cx="19" cy="11" r="1.6" fill="#071326"/></svg>
+              </span>
+              <span class="power-copy"><b>CHIMANGO</b><small id="chip-bird-text">buscá uno</small></span>
+            </div>
+            <div class="power-chip power-key" id="chip-key" hidden>
+              <span class="power-ico" aria-hidden="true">
+                <svg viewBox="0 0 32 24" width="26" height="20"><circle cx="8" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M14 12h15m-5 0v6m-5-6v4" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>
+              </span>
+              <span class="power-copy"><b>LLAVE</b><small id="chip-key-text">falta</small></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-bottom">
+          <div class="hud-hint" id="hud-hint">Cruzá los techos y entrá por la escotilla</div>
+          <div class="hud-keys" aria-hidden="true">
+            <span><kbd>←</kbd><kbd>→</kbd> mover</span>
+            <span><kbd>Espacio</kbd> saltar</span>
+            <span><kbd>S</kbd> agacharse</span>
+            <span><kbd>E</kbd> acción</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- ===================================================== stage banner -->
+      <div id="stage-banner" class="stage-banner" aria-live="polite">
+        <span class="banner-kicker" id="banner-kicker">SERVICIO 305</span>
+        <strong class="banner-title" id="banner-title">TECHOS</strong>
+        <span class="banner-sub" id="banner-sub">Cruzá los 10 coches por arriba</span>
+      </div>
+
+      <!-- ===================================================== loading -->
+      <section id="screen-loading" class="screen screen-loading">
+        <div class="loading-box">
+          <div class="loading-mark" aria-hidden="true">
+            <span class="mark-sun"></span>
+            <span class="mark-word">ROCA</span>
+          </div>
+          <h1 class="loading-title">STOP THE EXPRESS</h1>
+          <p class="loading-sub">EXPRESO DEL ROCA · CONSTITUCIÓN → MAR DEL PLATA</p>
+          <div class="loading-track" aria-hidden="true"><span class="loading-train"></span></div>
+          <p class="loading-copy" id="loading-copy">Preparando la formación…</p>
+        </div>
+      </section>
+
+      <!-- ===================================================== main menu -->
+      <section id="screen-menu" class="screen screen-menu" hidden>
+        <div class="menu-panel">
+          <div class="ticket-tag">
+            <span class="ticket-dot"></span>
+            <span>HOMENAJE AL ARCADE DE 1983</span>
+            <span class="ticket-sep">/</span>
+            <span>HUDSON SOFT</span>
+          </div>
+
+          <div class="title-lockup" aria-label="Stop the Express: Expreso del Roca">
+            <span class="title-kicker">TRENES ARGENTINOS · FCG ROCA · RAMAL CONSTITUCIÓN – MAR DEL PLATA – MIRAMAR</span>
+            <h1 class="game-title">
+              <span class="line line-a">STOP THE</span>
+              <span class="line line-b">EXPRESS</span>
+            </h1>
+            <div class="title-sub-row">
+              <span class="title-sub">EXPRESO DEL ROCA</span>
+              <span class="title-year">SERVICIO 305</span>
+            </div>
+            <div class="route-ribbon">
+              <span>CONSTITUCIÓN</span>
+              <span class="ribbon-line" aria-hidden="true"><i></i><b>▶</b></span>
+              <span>MAR DEL PLATA</span>
+            </div>
+          </div>
+
+          <p class="menu-lede">
+            Los <strong>Rojos</strong> tomaron el expreso de las 14:17 y no piensan frenarlo en Dolores. Sos el guarda:
+            cruzá los techos, entrá a los vagones y llegá a la locomotora <em>antes de que el tren se pase de largo</em>.
+          </p>
+
+          <div class="difficulty-block">
+            <div class="difficulty-head">
+              <span class="field-label">ELEGÍ TU SERVICIO</span>
+              <span class="difficulty-tagline" id="difficulty-tagline">Servicio 305</span>
+            </div>
+            <div class="difficulty-picker" id="difficulty-picker" role="radiogroup" aria-label="Dificultad">
+              <button type="button" class="diff-btn" data-difficulty="aprendiz" role="radio" aria-checked="false">
+                <span class="diff-name">Aprendiz</span><span class="diff-sub">5 vidas</span>
+              </button>
+              <button type="button" class="diff-btn" data-difficulty="guarda" role="radio" aria-checked="true">
+                <span class="diff-name">Guarda</span><span class="diff-sub">El clásico</span>
+              </button>
+              <button type="button" class="diff-btn" data-difficulty="sinfrenos" role="radio" aria-checked="false">
+                <span class="diff-name">Sin frenos</span><span class="diff-sub">Difícil</span>
+              </button>
+            </div>
+            <p class="difficulty-blurb" id="difficulty-blurb">3 vidas, la experiencia pensada para sentir el expreso como en 1983.</p>
+          </div>
+
+          <div class="menu-actions">
+            <button id="btn-start" class="btn btn-primary btn-xl" type="button">
+              <span class="btn-play" aria-hidden="true">▶</span>
+              <span class="btn-xl-copy"><b>SUBIR AL TREN</b><small>JUGAR AHORA · 3 MINUTOS DE VIAJE</small></span>
+            </button>
+            <div class="menu-secondary">
+              <button id="btn-howto" class="btn btn-ghost" type="button">Cómo jugar</button>
+              <button id="btn-settings" class="btn btn-ghost" type="button">Opciones</button>
+              <button id="btn-records" class="btn btn-ghost" type="button">Récords y medallas</button>
+            </div>
+          </div>
+
+          <div class="menu-footer">
+            <span class="menu-route-facts"><i class="fact-dot"></i>10 techos · 10 vagones · 1 locomotora</span>
+            <span class="menu-record">Récord <b id="menu-best-diff">Guarda</b>: <strong id="menu-best">000000</strong></span>
+          </div>
+        </div>
+
+        <div class="menu-credit" aria-hidden="true">
+          <span>HECHO CON THREE.JS + PIXELFX</span>
+          <span>FUENTES Y CÓDIGO BAJO LICENCIAS ABIERTAS</span>
+          <span>MÚSICA CC BY 4.0: KEVIN MACLEOD · JESSE SPILLANE</span>
+        </div>
+
+        <!-- fileteado ornaments -->
+        <svg class="filete filete-tl" viewBox="0 0 220 160" aria-hidden="true">
+          <path d="M8 150C10 76 42 22 118 10c54-8 88 22 78 52-8 24-42 26-46 6-3-14 14-24 24-12" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+          <path d="M30 142c6-46 30-82 80-94 34-8 58 6 60 26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity=".65"/>
+          <circle cx="168" cy="42" r="7" fill="currentColor"/><circle cx="56" cy="26" r="4" fill="currentColor" opacity=".7"/>
+        </svg>
+        <svg class="filete filete-br" viewBox="0 0 260 180" aria-hidden="true">
+          <path d="M252 8c-6 72-42 126-120 138-56 8-92-20-84-50 7-24 42-28 48-8 4 14-12 25-23 14" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+          <path d="M230 16c-4 46-28 82-78 96-34 10-60-2-64-22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+          <circle cx="96" cy="142" r="7" fill="currentColor"/><circle cx="208" cy="42" r="4" fill="currentColor" opacity=".7"/>
+        </svg>
+      </section>
+
+      <!-- ===================================================== pause -->
+      <section id="screen-pause" class="screen screen-overlay" hidden>
+        <div class="modal-card pause-card" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+          <span class="card-kicker">EL TREN ESPERA</span>
+          <h2 id="pause-title" class="card-title">PAUSA EN EL ANDÉN</h2>
+          <p class="card-copy">Tomate un mate y volvé cuando quieras. El expreso sigue viaje apenas le des marcha.</p>
+          <div class="pause-stats">
+            <div><span>Puntaje</span><strong id="pause-score">000000</strong></div>
+            <div><span>Tramo</span><strong id="pause-stage">Techos</strong></div>
+            <div><span>Tiempo</span><strong id="pause-time">00:00</strong></div>
+          </div>
+          <div class="card-actions">
+            <button id="btn-resume" class="btn btn-primary" type="button">Seguir viaje</button>
+            <button id="btn-pause-restart" class="btn btn-secondary" type="button">Reiniciar servicio</button>
+            <button id="btn-pause-howto" class="btn btn-ghost-dark" type="button">Cómo jugar</button>
+            <button id="btn-pause-settings" class="btn btn-ghost-dark" type="button">Opciones</button>
+            <button id="btn-pause-menu" class="btn btn-ghost-dark" type="button">Volver al andén</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================== victory -->
+      <section id="screen-victory" class="screen screen-overlay" hidden>
+        <div class="modal-card result-card victory-card" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+          <div class="result-top">
+            <div class="result-copy">
+              <span class="card-kicker" id="victory-kicker">SERVICIO 305 COMPLETADO</span>
+              <h2 id="victory-title" class="card-title result-title">¡TREN DETENIDO!</h2>
+              <p class="result-sub">MAR DEL PLATA TE RECIBE CON EL MAR DE FONDO</p>
+            </div>
+            <div class="grade-stamp" id="victory-grade">
+              <span class="stamp-kicker">CALIFICACIÓN</span>
+              <strong id="victory-grade-label">Guarda del Roca</strong>
+              <small id="victory-grade-desc">El expreso se detuvo.</small>
+            </div>
+          </div>
+
+          <div class="new-best" id="victory-best" hidden>★ ¡NUEVO RÉCORD PERSONAL! ★</div>
+
+          <div class="score-breakdown">
+            <div class="score-line"><span>Puntos del viaje</span><b id="victory-base">000000</b></div>
+            <div class="score-line"><span>Bonus por tiempo</span><b id="victory-time-bonus">+0</b></div>
+            <div class="score-line"><span>Bonus sin rasguños</span><b id="victory-perfect-bonus">+0</b></div>
+            <div class="score-line score-total"><span>TOTAL</span><strong id="victory-total">000000</strong></div>
+          </div>
+
+          <div class="result-grid">
+            <div class="stat-tile"><span>Tiempo</span><strong id="victory-time">00:00</strong></div>
+            <div class="stat-tile"><span>Rojos despejados</span><strong id="victory-enemies">0</strong></div>
+            <div class="stat-tile"><span>Medialunas</span><strong id="victory-medialunas">0</strong></div>
+            <div class="stat-tile"><span>Combo máximo</span><strong id="victory-combo">x1</strong></div>
+            <div class="stat-tile"><span>Vidas restantes</span><strong id="victory-hearts">3/3</strong></div>
+            <div class="stat-tile"><span>Servicio</span><strong id="victory-round">305</strong></div>
+          </div>
+
+          <div class="medals-earned" id="victory-medals"></div>
+
+          <div class="card-actions result-actions">
+            <button id="btn-next-service" class="btn btn-primary" type="button">Siguiente servicio ▶</button>
+            <button id="btn-victory-menu" class="btn btn-ghost-dark" type="button">Volver al andén</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================== game over -->
+      <section id="screen-gameover" class="screen screen-overlay" hidden>
+        <div class="modal-card result-card gameover-card" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+          <div class="result-top">
+            <div class="result-copy">
+              <span class="card-kicker">FIN DEL SERVICIO</span>
+              <h2 id="gameover-title" class="card-title result-title">EL EXPRESO SE ESCAPÓ</h2>
+              <p class="result-sub" id="gameover-sub">Los Rojos siguen viaje hacia la costa. El Roca te espera para el próximo intento.</p>
+            </div>
+            <div class="grade-stamp stamp-dark" id="gameover-grade">
+              <span class="stamp-kicker">RESULTADO</span>
+              <strong id="gameover-grade-label">Servicio incompleto</strong>
+              <small id="gameover-grade-desc">Volvé a subir y probá otro recorrido.</small>
+            </div>
+          </div>
+          <div class="new-best" id="gameover-best" hidden>★ ¡NUEVO RÉCORD PERSONAL! ★</div>
+          <div class="result-grid result-grid-wide">
+            <div class="stat-tile"><span>Puntaje</span><strong id="gameover-score">000000</strong></div>
+            <div class="stat-tile"><span>Récord <small id="gameover-best-label">Guarda</small></span><strong id="gameover-best-score">000000</strong></div>
+            <div class="stat-tile"><span>Llegaste a</span><strong id="gameover-stage">Techos</strong></div>
+            <div class="stat-tile"><span>Rojos despejados</span><strong id="gameover-enemies">0</strong></div>
+            <div class="stat-tile"><span>Medialunas</span><strong id="gameover-medialunas">0</strong></div>
+            <div class="stat-tile"><span>Tiempo</span><strong id="gameover-time">00:00</strong></div>
+          </div>
+          <div class="card-actions result-actions">
+            <button id="btn-retry" class="btn btn-primary" type="button">Reintentar servicio</button>
+            <button id="btn-gameover-menu" class="btn btn-ghost-dark" type="button">Volver al andén</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================== how to play -->
+      <section id="screen-howto" class="screen modal-screen" hidden>
+        <div class="modal-card manual-card" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+          <button class="modal-close" type="button" data-close-modal aria-label="Cerrar">✕</button>
+          <span class="card-kicker">MANUAL DEL GUARDA</span>
+          <h2 id="howto-title" class="card-title">CÓMO PARAR EL EXPRESO</h2>
+          <p class="card-copy">Sos el guarda del Servicio 305. Recorré <strong>10 coches por el techo</strong>, entrá por la escotilla y cruzá <strong>10 vagones interiores</strong> hasta la locomotora. Agarrá la llave dorada y tirá del freno rojo <em>antes de que el tren se pase de largo</em>.</p>
+
+          <div class="manual-grid">
+            <div class="manual-controls">
+              <h3>Controles</h3>
+              <div class="control-row"><span class="keys"><kbd>←</kbd><kbd>→</kbd> <em>o</em> <kbd>A</kbd><kbd>D</kbd></span><b>Moverte</b></div>
+              <div class="control-row"><span class="keys"><kbd>Espacio</kbd> <em>o</em> <kbd>W</kbd> <em>o</em> <kbd>↑</kbd></span><b>Saltar · mantené para saltar más alto</b></div>
+              <div class="control-row"><span class="keys"><kbd>S</kbd> <em>o</em> <kbd>↓</kbd></span><b>Agacharte, soltarte de la argolla</b></div>
+              <div class="control-row"><span class="keys"><kbd>E</kbd> <em>o</em> <kbd>J</kbd> <em>o</em> <kbd>X</kbd></span><b>Patear, atrapar/lanzar chimango, colgarse, frenar</b></div>
+              <div class="control-row"><span class="keys"><kbd>Esc</kbd> <em>o</em> <kbd>P</kbd></span><b>Pausa</b></div>
+              <p class="manual-note">En celular usá los botones táctiles. Con joystick: palanca para moverte, <kbd>A</kbd> saltar, <kbd>B</kbd>/<kbd>X</kbd> acción.</p>
+            </div>
+            <div class="manual-hazards">
+              <h3>Lo que te espera</h3>
+              <div class="hazard-card"><span class="hz hz-red">R</span><div><b>Rojos</b><p>Vienen de frente o te persiguen por atrás. Patealos con <kbd>E</kbd>, pisalos desde arriba o mandales un chimango. Sus tuercas se saltan (bajas) o se agachan (altas).</p></div></div>
+              <div class="hazard-card"><span class="hz hz-yellow">!</span><div><b>Puentes bajos</b><p>En los techos, los puentes pasan por encima del tren. Cuando pase el cartel de aviso <em>¡PUENTE BAJO!</em>, agachate con <kbd>S</kbd> hasta que cruce el puente.</p></div></div>
+              <div class="hazard-card"><span class="hz hz-gold">○</span><div><b>Argollas y espectros</b><p>En los vagones, pulsá <kbd>E</kbd> junto a una argolla para colgarte: los Rojos pasan por abajo. Pero los <strong>espectros rojos</strong> flotan a esa altura: si te tocan colgado, te tiran.</p></div></div>
+              <div class="hazard-card"><span class="hz hz-brown">C</span><div><b>Chimango</b><p>Atrapalo con <kbd>E</kbd> cuando pase cerca y lanzalo con <kbd>E</kbd>: despeja hasta dos Rojos de un viaje.</p></div></div>
+              <div class="hazard-card"><span class="hz hz-gold">★</span><div><b>Medialunas y mates</b><p>Sumá puntos y subí el combo hasta <strong>x5</strong>. El mate te devuelve una vida si te falta.</p></div></div>
+              <div class="hazard-card"><span class="hz hz-key">F</span><div><b>Locomotora</b><p>Esquivá el perno saltarín, agarrá la llave dorada de un salto y llegá al freno rojo. Recién ahí, <kbd>E</kbd> para frenar.</p></div></div>
+            </div>
+          </div>
+          <div class="card-actions"><button class="btn btn-primary" type="button" data-close-modal>¡Entendido, subo al tren!</button></div>
+        </div>
+      </section>
+
+      <!-- ===================================================== settings -->
+      <section id="screen-settings" class="screen modal-screen" hidden>
+        <div class="modal-card settings-card" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+          <button class="modal-close" type="button" data-close-modal aria-label="Cerrar">✕</button>
+          <span class="card-kicker">OPCIONES DEL VIAJE</span>
+          <h2 id="settings-title" class="card-title">AJUSTES DEL GUARDA</h2>
+
+          <div class="setting-row">
+            <label for="set-music"><b>Música</b><small>Tango, comparsa y merengue: 8 pistas CC BY</small></label>
+            <div class="slider-wrap"><input id="set-music" type="range" min="0" max="100" step="1" /><output id="set-music-out">60%</output></div>
+          </div>
+          <div class="setting-row">
+            <label for="set-sfx"><b>Efectos de sonido</b><small>Saltos, golpes, chimangos y frenos</small></label>
+            <div class="slider-wrap"><input id="set-sfx" type="range" min="0" max="100" step="1" /><output id="set-sfx-out">80%</output></div>
+          </div>
+          <div class="setting-row">
+            <label for="set-shake"><b>Reducir sacudida de cámara</b><small>Para viajar más cómodo</small></label>
+            <label class="switch"><input id="set-shake" type="checkbox" /><span class="switch-track"></span></label>
+          </div>
+          <div class="setting-row">
+            <label for="set-flash"><b>Reducir destellos</b><small>Suaviza flashes de impacto</small></label>
+            <label class="switch"><input id="set-flash" type="checkbox" /><span class="switch-track"></span></label>
+          </div>
+          <div class="setting-row">
+            <label for="set-quality"><b>Calidad gráfica</b><small>Auto se adapta a tu equipo</small></label>
+            <select id="set-quality" class="select">
+              <option value="auto">Automática</option>
+              <option value="alta">Alta (bloom + sombras)</option>
+              <option value="baja">Rendimiento</option>
+            </select>
+          </div>
+          <p class="credit-note">
+            Música: Kevin MacLeod (incompetech.com) y Jesse Spillane (Free Music Archive), bajo
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>,
+            recortada y normalizada para este juego. Créditos completos en <code>audio/music/CREDITS.txt</code>.
+          </p>
+          <div class="card-actions"><button class="btn btn-primary" type="button" data-close-modal>Listo</button></div>
+        </div>
+      </section>
+
+      <!-- ===================================================== records -->
+      <section id="screen-records" class="screen modal-screen" hidden>
+        <div class="modal-card records-card" role="dialog" aria-modal="true" aria-labelledby="records-title">
+          <button class="modal-close" type="button" data-close-modal aria-label="Cerrar">✕</button>
+          <span class="card-kicker">LIBRO DE GUARDAS</span>
+          <h2 id="records-title" class="card-title">RÉCORDS Y MEDALLAS</h2>
+          <div class="record-cards" id="record-cards"></div>
+          <h3 class="records-sub">Medallas <span id="medals-count">0/7</span></h3>
+          <div class="medals-grid" id="records-medals"></div>
+          <div class="card-actions"><button class="btn btn-primary" type="button" data-close-modal>Volver</button></div>
+        </div>
+      </section>
+
+      <!-- ===================================================== touch controls -->
+      <div id="touch-controls" aria-hidden="true">
+        <div class="touch-left">
+          <button type="button" class="touch-btn touch-dir" data-touch="left" aria-label="Mover a la izquierda">◀</button>
+          <button type="button" class="touch-btn touch-dir" data-touch="right" aria-label="Mover a la derecha">▶</button>
+        </div>
+        <div class="touch-right">
+          <button type="button" class="touch-btn touch-duck" data-touch="down" aria-label="Agacharse o soltarse">AGACHAR</button>
+          <button type="button" class="touch-btn touch-jump" data-touch="jump" aria-label="Saltar">SALTAR</button>
+          <button type="button" class="touch-btn touch-action" data-touch="action" aria-label="Acción">ACCIÓN</button>
+        </div>
+      </div>
+
+      <div id="rotate-hint" aria-hidden="true">Girá el teléfono para ver mejor el expreso</div>
+      <div id="toast" class="toast" role="status" hidden></div>
+      <div id="sr-status" class="sr-only" aria-live="polite"></div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

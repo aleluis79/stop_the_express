@@ -1,0 +1,67 @@
+STOP THE EXPRESS: Expreso del Roca — música de fondo
+=====================================================
+
+Todas las pistas son grabaciones de terceros bajo licencia Creative Commons
+Atribución 4.0 Internacional (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+Cambios realizados para este juego: recorte de silencios al inicio/final,
+fundidos cortos, normalización de sonoridad (EBU R128, ~-16 LUFS, pico real
+<= -1 dBFS) y recodificación a MP3 estéreo de 128 kbps / 44,1 kHz. No se
+alteraron las composiciones ni las interpretaciones.
+
+Pistas
+------
+
+1. "Del Rio Bravo" — Kevin MacLeod (incompetech.com)
+   Licencia: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+   Origen: https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1900031
+   Archivo: del-rio-bravo.mp3
+   Cambios: recorte, fundido final y normalización de sonoridad.
+
+2. "Tango de Manzana" — Kevin MacLeod (incompetech.com)
+   Licencia: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+   Origen: https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100404
+   Archivo: tango-de-manzana.mp3
+   Cambios: recorte, microfundido final y normalización de sonoridad.
+
+3. "No Frills Comparsa" — Kevin MacLeod (incompetech.com)
+   Licencia: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+   Origen: https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100285
+   Archivo: no-frills-comparsa.mp3
+   Cambios: recorte, fundido final y normalización de sonoridad.
+
+4. "Notanico Merengue" — Kevin MacLeod (incompetech.com)
+   Licencia: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+   Origen: https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100130
+   Archivo: notanico-merengue.mp3
+   Cambios: recorte de silencios, fundidos y normalización de sonoridad.
+
+5. "Wepa" — Kevin MacLeod (incompetech.com)
+   Licencia: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+   Origen: https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700020
+   Archivo: wepa.mp3
+   Cambios: recorte de silencios, fundidos y normalización de sonoridad.
+
+6. "Torchlight Tango Main Theme" — Jesse Spillane
+   Álbum: The Laundry Cycle (instrumental)
+   Licencia: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+   Origen: https://freemusicarchive.org/music/Jesse_Spillane/The_Laundry_Cycle/Jesse_Spillane_-_The_Laundry_Cycle_-_04_Torchlight_Tango_Main_Theme/
+   Archivo: torchlight-tango.mp3
+   Cambios: recorte, fundido final y normalización de sonoridad.
+
+7. "Peppy Pepe" — Kevin MacLeod (incompetech.com)
+   Licencia: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+   Origen: https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100115
+   Archivo: peppy-pepe.mp3
+   Cambios: recorte, fundido final y normalización de sonoridad.
+
+8. "Duet Musette" — Kevin MacLeod (incompetech.com)
+   Licencia: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+   Origen: https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100250
+   Archivo: duet-musette.mp3
+   Cambios: recorte, fundido final y normalización de sonoridad.
+
+Los efectos de sonido del juego son síntesis originales de Web Audio (MIT) y
+no provienen de estas grabaciones. Ver CREDITS.md y LICENSE en la raíz del
+proyecto.
