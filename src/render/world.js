@@ -1357,13 +1357,14 @@ export class GameView {
     let lambda = 7.5;
 
     if (cs?.type === 'victory') {
-      const k = easeOutCubic(clamp(cs.t / 2.3, 0, 1));
-      const driftX = Math.sin(cs.t * 0.32) * 0.55;
-      const driftY = Math.sin(cs.t * 0.45) * 0.22;
-      // pull back from the cab to reveal the Mar del Plata skyline and sign
+      const k = easeOutCubic(clamp(cs.t / 2.4, 0, 1));
+      const driftX = Math.sin(cs.t * 0.32) * 0.5;
+      const driftY = Math.sin(cs.t * 0.45) * 0.2;
+      // swing around to the front-left of the locomotive: show its nose, headlights and
+      // number board, with the Mar del Plata sign and skyline behind.
       const px = cs.playerX ?? p.x;
-      _tmpPos.set(px + 7.4 + driftX, 10.4 + driftY, 21.2 * vs);
-      _tmpLook.set(-9.6, 5.75, -8.5);
+      _tmpPos.set(px - 16.4 + driftX, 8.9 + driftY, 14.8 * vs);
+      _tmpLook.set(px - 4.1, 4.15, -2.3);
       if (cs.startPos) {
         this.camPos.lerpVectors(cs.startPos, _tmpPos, k);
         this.camLook.lerpVectors(cs.startLook, _tmpLook, k);

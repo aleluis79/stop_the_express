@@ -10,7 +10,7 @@ import {
   ENGINE,
   GANTRY_BOTTOM,
 } from '../game/constants.js';
-import { glowTexture } from './textures.js';
+import { glowTexture, makeLocoNumberTexture } from './textures.js';
 
 export const CHAR_SCALE = 0.95;
 const TAU = Math.PI * 2;
@@ -999,18 +999,96 @@ export function createEngineCab(assets, level) {
     group.add(t);
   }
 
-  // front windshield plane angled toward the camera, showing the coastal night run
-  group.add(mesh(new THREE.PlaneGeometry(4.6, 3.1), assets.mats.windshield, { x: -18.55, y: FLOOR_Y + 2.35, z: -0.2, ry: Math.PI * 0.24, cast: false }));
-  for (const [px, pz, rz] of [
-    [-18.2, -1.55, 0.16],
-    [-18.2, 1.25, -0.1],
-  ]) {
-    group.add(boxMesh(0.16, 3.7, 0.16, wallDark, { x: px, y: FLOOR_Y + 2.2, z: pz, rz, cast: false }));
+  // ------------------------------------------------------------------ cab front + exterior nose
+  // The front of the cab is a real bulkhead with a window, and the locomotive's nose wraps
+  // around it on the outside so the finale shows the front of the locomotive instead of a dark wall.
+  const frontX = -18.5;
+  const frontZ = 0.25;
+  const frontDepth = 4.2;
+  group.add(boxMesh(0.24, 4.0, 4.05, wallDark, { x: frontX + 0.02, y: FLOOR_Y + 2.0, z: frontZ }));
+  group.add(mesh(new THREE.PlaneGeometry(3.1, 1.55), assets.mats.windshield, { x: frontX + 0.152, y: FLOOR_Y + 2.25, z: frontZ, ry: Math.PI / 2, cast: false }));
+  for (const fy of [FLOOR_Y + 3.09, FLOOR_Y + 1.41]) {
+    group.add(boxMesh(0.06, 0.1, 3.32, steel, { x: frontX + 0.18, y: fy, z: frontZ, cast: false }));
   }
-  group.add(boxMesh(0.2, 0.2, 4.7, wallDark, { x: -18.72, y: FLOOR_Y + 4.0, z: -0.28, ry: Math.PI * 0.08, cast: false }));
-  // warm warning beacon on top of windshield frame
+  for (const dz of [-1.58, 1.58]) {
+    group.add(boxMesh(0.06, 1.68, 0.1, steel, { x: frontX + 0.18, y: FLOOR_Y + 2.25, z: frontZ + dz, cast: false }));
+  }
+
+  const locoBlue = std('#183b69', { roughness: 0.48, metalness: 0.32 });
+  const locoRoof = std('#93a2af', { roughness: 0.5, metalness: 0.45 });
+  const locoYellow = std('#ffcb45', { roughness: 0.52, metalness: 0.2, emissive: '#5a3a05', emissiveIntensity: 0.15 });
+  const locoDark = std('#1d2833', { roughness: 0.6, metalness: 0.4 });
+  const celesteStripe = std('#62c1ee', { roughness: 0.5, metalness: 0.25 });
+  const creamStripe = std('#f7f2e6', { roughness: 0.5, metalness: 0.2 });
+  const glassMat = new THREE.MeshStandardMaterial({ color: '#10233f', roughness: 0.16, metalness: 0.55, emissive: '#1c3d6e', emissiveIntensity: 0.6 });
+  const headlampMat = new THREE.MeshStandardMaterial({ color: '#fff4c8', emissive: '#ffe29a', emissiveIntensity: 1.45, roughness: 0.3 });
+  const redMarkerMat = new THREE.MeshStandardMaterial({ color: '#ff4a3d', emissive: '#ff2b1f', emissiveIntensity: 2.0, roughness: 0.4 });
+
+  const shellLen = 3.4;
+  const shellCx = frontX - shellLen / 2;
+  group.add(boxMesh(shellLen, 4.05, frontDepth, locoBlue, { x: shellCx, y: 3.375, z: frontZ }));
+  group.add(mesh(new RoundedBoxGeometry(shellLen + 0.08, 0.28, frontDepth + 0.1, 3, 0.1), locoRoof, { x: shellCx, y: 5.47, z: frontZ }));
+  group.add(boxMesh(shellLen + 0.45, 0.5, frontDepth - 0.15, locoDark, { x: shellCx - 0.2, y: 1.15, z: frontZ, cast: false }));
+
+  // yellow nose block wrapped around the front face
+  const noseX = -22.05;
+  group.add(mesh(new RoundedBoxGeometry(0.72, 3.92, frontDepth + 0.04, 3, 0.18), locoYellow, { x: noseX, y: 3.31, z: frontZ }));
+  group.add(boxMesh(2.15, 2.05, 0.05, locoYellow, { x: -20.93, y: 2.4, z: frontZ + frontDepth / 2 + 0.015, cast: false }));
+  const sideZ = frontZ + frontDepth / 2 + 0.045;
+  group.add(boxMesh(shellLen - 0.05, 0.16, 0.03, celesteStripe, { x: shellCx, y: 1.86, z: sideZ, cast: false }));
+  group.add(boxMesh(shellLen - 0.05, 0.07, 0.03, creamStripe, { x: shellCx, y: 1.72, z: sideZ, cast: false }));
+  group.add(boxMesh(shellLen - 0.05, 0.05, 0.03, locoYellow, { x: shellCx, y: 1.63, z: sideZ, cast: false }));
+
+  // side cab window + hood grilles
+  group.add(boxMesh(1.62, 1.26, 0.07, locoDark, { x: -20.22, y: 3.9, z: sideZ }));
+  group.add(mesh(new THREE.PlaneGeometry(1.38, 1.02), glassMat, { x: -20.22, y: 3.9, z: sideZ + 0.038, cast: false }));
+  group.add(boxMesh(0.05, 1.02, 0.05, locoDark, { x: -20.22, y: 3.9, z: sideZ + 0.05, cast: false }));
+  for (const gx of [-19.58, -18.82]) {
+    group.add(boxMesh(0.5, 0.62, 0.04, locoDark, { x: gx, y: 3.25, z: sideZ, cast: false }));
+  }
+
+  // front windshields facing the direction of travel (-x)
+  const frontFaceX = noseX - 0.36;
+  for (const dz of [-0.85, 0.85]) {
+    const zc = frontZ + dz;
+    group.add(mesh(new THREE.PlaneGeometry(1.3, 0.92), glassMat, { x: frontFaceX - 0.012, y: 4.15, z: zc, ry: -Math.PI / 2, cast: false }));
+    group.add(boxMesh(0.09, 0.1, 1.48, locoDark, { x: frontFaceX, y: 4.15 + 0.51, z: zc, cast: false }));
+    group.add(boxMesh(0.09, 0.1, 1.48, locoDark, { x: frontFaceX, y: 4.15 - 0.51, z: zc, cast: false }));
+    group.add(boxMesh(0.09, 1.12, 0.1, locoDark, { x: frontFaceX, y: 4.15, z: zc - 0.69, cast: false }));
+    group.add(boxMesh(0.09, 1.12, 0.1, locoDark, { x: frontFaceX, y: 4.15, z: zc + 0.69, cast: false }));
+  }
+
+  // illuminated number board on the front
+  const numberMat = new THREE.MeshBasicMaterial({ map: makeLocoNumberTexture(String(305 + ((level.round ?? 1) - 1))) });
+  group.add(boxMesh(0.12, 0.52, 1.16, locoDark, { x: frontFaceX, y: 4.98, z: frontZ, cast: false }));
+  group.add(mesh(new THREE.PlaneGeometry(1.04, 0.44), numberMat, { x: frontFaceX - 0.066, y: 4.98, z: frontZ, ry: -Math.PI / 2, cast: false }));
+
+  // headlights, red markers and front handrails
+  for (const dz of [-1.42, 1.42]) {
+    const hz = frontZ + dz;
+    group.add(mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.16, 12), locoDark, { x: frontFaceX + 0.02, y: 3.15, z: hz, rz: Math.PI / 2 }));
+    group.add(mesh(new THREE.SphereGeometry(0.13, 12, 8), headlampMat, { x: frontFaceX - 0.09, y: 3.15, z: hz, cast: false }));
+    const s = glowSprite('#ffe7a8', 1.05, 0.38);
+    s.position.set(frontFaceX - 0.15, 3.15, hz);
+    group.add(s);
+    group.add(mesh(new THREE.SphereGeometry(0.08, 8, 6), redMarkerMat, { x: frontFaceX - 0.05, y: 2.45, z: hz, cast: false }));
+  }
+  for (const dz of [-1, 1]) {
+    group.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 3.15, 6), steel, { x: frontFaceX + 0.05, y: 3.2, z: frontZ + dz * (frontDepth / 2 + 0.02), cast: false }));
+  }
+
+  // pilot with hazard stripes and coupler
+  const pilotX = -22.32;
+  group.add(boxMesh(0.62, 0.86, frontDepth + 0.08, locoDark, { x: pilotX, y: 0.86, z: frontZ }));
+  for (let i = 0; i < 7; i++) {
+    group.add(boxMesh(0.07, 1.05, 0.2, locoYellow, { x: pilotX - 0.33, y: 0.84, z: frontZ + (i - 3) * 0.58, rx: 0.62, cast: false }));
+  }
+  group.add(boxMesh(0.46, 0.26, 0.34, locoDark, { x: -22.86, y: 0.85, z: frontZ }));
+  group.add(mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.22, 10), steel, { x: -23.05, y: 0.85, z: frontZ, rz: Math.PI / 2 }));
+
+  // warm warning beacon on top of the cab front
   group.add(mesh(new THREE.SphereGeometry(0.14, 12, 8), assets.mats.beacon, { x: -17.9, y: FLOOR_Y + 4.15, z: 0.65, cast: false }));
-  const bs = glowSprite('#ffb13b', 2.6, 0.65);
+  const bs = glowSprite('#ffb13b', 1.8, 0.5);
   bs.position.set(-17.9, FLOOR_Y + 4.15, 0.7);
   group.add(bs);
 
@@ -1038,6 +1116,20 @@ export function createEngineCab(assets, level) {
     }
     // crank pin so the coupling rod visibly moves
     w.add(mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.46, 10), steel, { x: 0.34, y: 0.1, rx: Math.PI / 2, cast: false }));
+    group.add(w);
+    wheels.push(w);
+  }
+  // small leading wheels under the nose
+  const frontWheelGeo = new THREE.CylinderGeometry(0.47, 0.47, 0.22, 16);
+  frontWheelGeo.rotateX(Math.PI / 2);
+  const frontHubGeo = new THREE.CylinderGeometry(0.16, 0.16, 0.245, 10);
+  frontHubGeo.rotateX(Math.PI / 2);
+  const frontWheelMat = std('#3d4852', { roughness: 0.36, metalness: 0.8 });
+  for (const wx of [-20.45, -19.15]) {
+    const w = new THREE.Group();
+    w.position.set(wx, 0.72, 2.42);
+    w.add(mesh(frontWheelGeo, frontWheelMat, { cast: false }));
+    w.add(mesh(frontHubGeo, locoBlue, { cast: false }));
     group.add(w);
     wheels.push(w);
   }

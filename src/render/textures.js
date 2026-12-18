@@ -437,6 +437,18 @@ export function makeLocoSideTextures(number = '305') {
   };
 }
 
+export function makeLocoNumberTexture(number = '305') {
+  const { canvas, ctx } = makeCanvas(256, 128);
+  ctx.fillStyle = '#0e1c30';
+  ctx.fillRect(0, 0, 256, 128);
+  ctx.strokeStyle = '#ffcf4a';
+  ctx.lineWidth = 10;
+  roundRect(ctx, 8, 8, 240, 112, 14);
+  ctx.stroke();
+  text(ctx, String(number), 128, 88, { size: 76, family: FONT_DISPLAY, color: '#ffcf4a', align: 'center' });
+  return canvasTexture(canvas);
+}
+
 // ------------------------------------------------------------------ interior wall
 export function makeInteriorWallTexture(carNumber) {
   const W = 1024;
