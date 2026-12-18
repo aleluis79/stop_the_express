@@ -93,7 +93,7 @@ La demo se publica automáticamente en **GitHub Pages** al pushear a `main`:
 
 **https://aleluis79.github.io/stop_the_express/**
 
-El workflow [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) instala dependencias, corre los tests, compila `dist/` y lo despliega. Si el repositorio todavía no tiene Pages habilitado, en **Settings → Pages → Build and deployment** elegí **GitHub Actions** como origen (o dejá que el workflow lo configure).
+El workflow [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) instala dependencias, corre los tests, compila `dist/` y lo despliega. El repositorio debe tener **Settings → Pages → Build and deployment → Source: GitHub Actions** habilitado; si no lo está, el workflow lo avisa y no falla, y se publica al reejecutarlo.
 
 ### En local
 
