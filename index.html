@@ -13,6 +13,17 @@
       content="STOP THE EXPRESS: Expreso del Roca — arcade 3D inspirado en Stop the Express (1983) ambientado en el servicio Constitución–Mar del Plata del FCG Roca."
     />
     <title>STOP THE EXPRESS · Expreso del Roca</title>
+    <link rel="stylesheet" href="/src/styles/main.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #061225;
+        color: #f6eedf;
+      }
+    </style>
   </head>
   <body>
     <div id="app" data-screen="loading">
@@ -272,7 +283,7 @@
           <div class="result-grid">
             <div class="stat-tile"><span>Tiempo</span><strong id="victory-time">00:00</strong></div>
             <div class="stat-tile"><span>Rojos despejados</span><strong id="victory-enemies">0</strong></div>
-            <div class="stat-tile"><span>Medialunas</span><strong id="victory-medialunas">0</strong></div>
+            <div class="stat-tile"><span>Choripanes</span><strong id="victory-choripanes">0</strong></div>
             <div class="stat-tile"><span>Combo máximo</span><strong id="victory-combo">x1</strong></div>
             <div class="stat-tile"><span>Vidas restantes</span><strong id="victory-hearts">3/3</strong></div>
             <div class="stat-tile"><span>Servicio</span><strong id="victory-round">305</strong></div>
@@ -308,7 +319,7 @@
             <div class="stat-tile"><span>Récord <small id="gameover-best-label">Guarda</small></span><strong id="gameover-best-score">000000</strong></div>
             <div class="stat-tile"><span>Llegaste a</span><strong id="gameover-stage">Techos</strong></div>
             <div class="stat-tile"><span>Rojos despejados</span><strong id="gameover-enemies">0</strong></div>
-            <div class="stat-tile"><span>Medialunas</span><strong id="gameover-medialunas">0</strong></div>
+            <div class="stat-tile"><span>Choripanes</span><strong id="gameover-choripanes">0</strong></div>
             <div class="stat-tile"><span>Tiempo</span><strong id="gameover-time">00:00</strong></div>
           </div>
           <div class="card-actions result-actions">
@@ -332,17 +343,19 @@
               <div class="control-row"><span class="keys"><kbd>←</kbd><kbd>→</kbd> <em>o</em> <kbd>A</kbd><kbd>D</kbd></span><b>Moverte</b></div>
               <div class="control-row"><span class="keys"><kbd>Espacio</kbd> <em>o</em> <kbd>W</kbd> <em>o</em> <kbd>↑</kbd></span><b>Saltar · mantené para saltar más alto</b></div>
               <div class="control-row"><span class="keys"><kbd>S</kbd> <em>o</em> <kbd>↓</kbd></span><b>Agacharte, soltarte de la argolla</b></div>
-              <div class="control-row"><span class="keys"><kbd>E</kbd> <em>o</em> <kbd>J</kbd> <em>o</em> <kbd>X</kbd></span><b>Patear, atrapar/lanzar chimango, colgarse, frenar</b></div>
+              <div class="control-row"><span class="keys"><kbd>E</kbd> <em>o</em> <kbd>J</kbd> <em>o</em> <kbd>X</kbd></span><b>Patear, atrapar/lanzar chimango, frenar</b></div>
+              <div class="control-row"><span class="keys"><kbd>C</kbd></span><b>Colgarte de la argolla en los vagones</b></div>
               <div class="control-row"><span class="keys"><kbd>Esc</kbd> <em>o</em> <kbd>P</kbd></span><b>Pausa</b></div>
+              <div class="control-row"><span class="keys"><kbd>F</kbd></span><b>Pantalla completa</b></div>
               <p class="manual-note">En celular usá los botones táctiles. Con joystick: palanca para moverte, <kbd>A</kbd> saltar, <kbd>B</kbd>/<kbd>X</kbd> acción.</p>
             </div>
             <div class="manual-hazards">
               <h3>Lo que te espera</h3>
               <div class="hazard-card"><span class="hz hz-red">R</span><div><b>Rojos</b><p>Vienen de frente o te persiguen por atrás. Patealos con <kbd>E</kbd>, pisalos desde arriba o mandales un chimango. Sus tuercas se saltan (bajas) o se agachan (altas).</p></div></div>
               <div class="hazard-card"><span class="hz hz-yellow">!</span><div><b>Puentes bajos</b><p>En los techos, los puentes pasan por encima del tren. Cuando pase el cartel de aviso <em>¡PUENTE BAJO!</em>, agachate con <kbd>S</kbd> hasta que cruce el puente.</p></div></div>
-              <div class="hazard-card"><span class="hz hz-gold">○</span><div><b>Argollas y espectros</b><p>En los vagones, pulsá <kbd>E</kbd> junto a una argolla para colgarte: los Rojos pasan por abajo. Pero los <strong>espectros rojos</strong> flotan a esa altura: si te tocan colgado, te tiran.</p></div></div>
+              <div class="hazard-card"><span class="hz hz-gold">○</span><div><b>Argollas y espectros</b><p>En los vagones, pulsá <kbd>C</kbd> junto a una argolla para colgarte: los Rojos pasan por abajo y sus tuercas no te hacen nada. Pero los <strong>espectros rojos</strong> flotan a esa altura: si te tocan colgado, te tiran.</p></div></div>
               <div class="hazard-card"><span class="hz hz-brown">C</span><div><b>Chimango</b><p>Atrapalo con <kbd>E</kbd> cuando pase cerca y lanzalo con <kbd>E</kbd>: despeja hasta dos Rojos de un viaje.</p></div></div>
-              <div class="hazard-card"><span class="hz hz-gold">★</span><div><b>Medialunas y mates</b><p>Sumá puntos y subí el combo hasta <strong>x5</strong>. El mate te devuelve una vida si te falta.</p></div></div>
+              <div class="hazard-card"><span class="hz hz-gold">★</span><div><b>Choripanes y mates</b><p>Sumá puntos y subí el combo hasta <strong>x5</strong>. El mate te devuelve una vida si te falta.</p></div></div>
               <div class="hazard-card"><span class="hz hz-key">F</span><div><b>Locomotora</b><p>Esquivá el perno saltarín, agarrá la llave dorada de un salto y llegá al freno rojo. Recién ahí, <kbd>E</kbd> para frenar.</p></div></div>
             </div>
           </div>
@@ -372,6 +385,10 @@
           <div class="setting-row">
             <label for="set-flash"><b>Reducir destellos</b><small>Suaviza flashes de impacto</small></label>
             <label class="switch"><input id="set-flash" type="checkbox" /><span class="switch-track"></span></label>
+          </div>
+          <div class="setting-row">
+            <label for="set-fullscreen"><b>Pantalla completa</b><small id="set-fullscreen-note">Ocupá toda la pantalla · atajo F</small></label>
+            <label class="switch"><input id="set-fullscreen" type="checkbox" /><span class="switch-track"></span></label>
           </div>
           <div class="setting-row">
             <label for="set-quality"><b>Calidad gráfica</b><small>Auto se adapta a tu equipo</small></label>

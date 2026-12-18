@@ -38,6 +38,16 @@ describe('save system', () => {
     expect(save.data.medals).toEqual(['primer-servicio']);
   });
 
+  it('migrates the legacy totalMedialunas counter to totalChoripanes', () => {
+    const storage = memoryStorage({
+      [SAVE_KEY]: JSON.stringify({ version: 1, stats: { runs: 2, totalMedialunas: 42 } }),
+    });
+    const save = createSave(storage);
+    expect(save.data.stats.runs).toBe(2);
+    expect(save.data.stats.totalChoripanes).toBe(42);
+    expect(save.data.stats.totalMedialunas).toBeUndefined();
+  });
+
   it('persists settings and clamps volume values', () => {
     const storage = memoryStorage();
     const save = createSave(storage);

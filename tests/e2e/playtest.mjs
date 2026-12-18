@@ -385,7 +385,7 @@ async function main() {
     const afterMove = await stateOf(page);
     check('holding ArrowLeft runs toward the locomotive', afterMove.sim.x < beforeMove.sim.x - 3.2, `x ${beforeMove.sim.x.toFixed(2)} → ${afterMove.sim.x.toFixed(2)}`);
     check('Space jumps with a real key press (and variable height holds)', jumpOk);
-    check('medialunas collected while running update score/combo/HUD', afterMove.sim.score > 0 && (await page.locator('#hud-score').innerText()) !== '000000', `score=${afterMove.sim.score}`);
+    check('choripanes collected while running update score/combo/HUD', afterMove.sim.score > 0 && (await page.locator('#hud-score').innerText()) !== '000000', `score=${afterMove.sim.score}`);
     await waitState(page, () => window.__STE__.state.sim.player.grounded === true, null, 2500);
 
     // real keyboard: duck

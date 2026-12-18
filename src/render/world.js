@@ -36,7 +36,7 @@ import {
   createLocomotive,
   createHatchSign,
   createPickupAssets,
-  createMedialuna,
+  createChoripan,
   createMate,
   createKey,
   createBolt,
@@ -541,7 +541,7 @@ export class GameView {
   _addPickupView(p, idx) {
     const rt = this.runtime;
     const assets = this.assets;
-    const view = p.kind === 'mate' ? createMate(assets, assets.pickupAssets) : createMedialuna(assets, assets.pickupAssets);
+    const view = p.kind === 'mate' ? createMate(assets, assets.pickupAssets) : createChoripan(assets, assets.pickupAssets);
     view.position.set(p.x, p.y, 0.24);
     const baseScale = p.kind === 'mate' ? 0.96 : 0.92;
     view.scale.setScalar(baseScale);
@@ -967,8 +967,8 @@ export class GameView {
     const faceRot = p.facing === 1 ? 0 : Math.PI;
     let heroMode = 'idle';
     if (sim.status === 'won') heroMode = 'cheer';
+    else if (p.kickTimer > 0.02) heroMode = p.hanging ? 'hangKick' : 'kick';
     else if (p.hanging) heroMode = 'hang';
-    else if (p.kickTimer > 0.02) heroMode = 'kick';
     else if (!p.grounded) heroMode = p.vy > 1.2 ? 'jump' : 'fall';
     else if (p.ducking) heroMode = 'duck';
     else if (Math.abs(p.vx) > 0.7) heroMode = 'run';
@@ -1117,7 +1117,7 @@ export class GameView {
       rt.releasedRig.visible = Boolean(b);
       if (b) {
         rt.releasedRig.position.set(b.x, b.y, 0.36);
-        rt.releasedRig.rotation.set(0, Math.PI, Math.sin(t * 8) * 0.05);
+        rt.releasedRig.rotation.set(0, b.vx >= 0 ? 0 : Math.PI, Math.sin(t * 8) * 0.05);
         poseChimango(rt.releasedRig, t * 28, {});
       }
     }

@@ -15,7 +15,7 @@ const SH = 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 const PALETTES = {
-  medialuna: ['#3a1d08', '#6e3e12', '#a86224', '#d9953f', '#ffc65c', '#ffe08c', '#fff4c8', '#ffffff'],
+  choripan: ['#3a1206', '#6e2410', '#a8401c', '#d96a2a', '#f4a340', '#ffd27a', '#8ed05a', '#ffffff'],
   mate: ['#06242c', '#0b4a4f', '#12756e', '#2cb9a0', '#63e0c8', '#a8f5e4', '#e4fffa', '#ffffff'],
   key: ['#3a2706', '#6b4a0c', '#a87716', '#d9a02f', '#ffcb4d', '#ffe38a', '#fff4c4', '#ffffff'],
   hit: ['#3a0a0c', '#7a1012', '#b71c1c', '#e6392f', '#ff7a3c', '#ffc23d', '#fff09a', '#ffffff'],
@@ -60,7 +60,7 @@ export class PixelFX {
       fx = createFx(collectBurst, {
         x: ox,
         y: oy + 10,
-        palette: PALETTES[opts.pickupKind === 'mate' ? 'mate' : opts.pickupKind === 'key' ? 'key' : 'medialuna'],
+        palette: PALETTES[opts.pickupKind === 'mate' ? 'mate' : opts.pickupKind === 'key' ? 'key' : 'choripan'],
         seed: opts.seed ?? 3,
       });
     } else if (kind === 'crit') {

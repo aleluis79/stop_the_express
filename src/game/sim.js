@@ -55,7 +55,7 @@ import {
 import { generateLevel } from './level.js';
 import { comboMultiplier, computeMedals } from './scoring.js';
 
-const NONE = Object.freeze({ left: false, right: false, up: false, down: false, action: false });
+const NONE = Object.freeze({ left: false, right: false, up: false, down: false, action: false, strap: false });
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const moveToward = (v, target, maxDelta) => {
@@ -91,7 +91,7 @@ export class GameSim {
     this.birdsCaught = carried.birdsCaught ?? 0;
     this.birdsReleased = carried.birdsReleased ?? 0;
     this.birdDoubleKills = carried.birdDoubleKills ?? 0;
-    this.medialunas = carried.medialunas ?? 0;
+    this.choripanes = carried.choripanes ?? carried.medialunas ?? 0;
     this.mates = carried.mates ?? 0;
     this.pickupsCollected = carried.pickupsCollected ?? 0;
     this.damageTaken = carried.damageTaken ?? 0;
@@ -281,6 +281,7 @@ export class GameSim {
     const pressed = {
       jump: Boolean(input.up) && !prev.up,
       action: Boolean(input.action) && !prev.action,
+      strap: Boolean(input.strap) && !prev.strap,
       down: Boolean(input.down) && !prev.down,
     };
     this.prevInput = { ...NONE, ...input };
@@ -349,10 +350,18 @@ export class GameSim {
 
   // ------------------------------------------------------------------ actions
   _handleAction(pressed) {
-    if (!pressed.action) return;
     const p = this.player;
+    // C is the dedicated strap key inside the carriages: it only grabs a nearby strap.
+    if (pressed.strap && !pressed.action) {
+      if (this.stage === 'interior' && !p.hanging) {
+        const strap = this._nearestStrap(p.x);
+        if (strap) this._grabStrap(strap);
+      }
+      return;
+    }
+    if (!pressed.action) return;
     // E is context sensitive. A Rojo in body range always gets kicked first, even if we carry a bird
-    // or one is flying past; only with nobody in range do we release/catch a chimango or grab a strap.
+    // or one is flying past; only with nobody in range do we release/catch a chimango.
     if (this._enemyInKickRange()) {
       p.kickTimer = KICK_TIME;
       this._emit('kick', { x: p.x, y: p.y, facing: p.facing });
@@ -360,10 +369,12 @@ export class GameSim {
     }
     if (this.hasBird && this.stage !== 'engine') {
       const y = this.stage === 'roof' ? ROOF_Y + 0.95 : FLOOR_Y + 1.0;
+      const dir = p.facing >= 0 ? 1 : -1;
+      const x = p.x + dir * 0.45;
       this.hasBird = false;
       this.birdsReleased += 1;
-      this.releasedBird = { x: p.x - 0.45, y, vx: -RELEASED_BIRD_SPEED, hits: 0, age: 0 };
-      this._emit('birdRelease', { x: p.x, y });
+      this.releasedBird = { x, y, vx: dir * RELEASED_BIRD_SPEED, dir, hits: 0, age: 0 };
+      this._emit('birdRelease', { x, y, dir });
       return;
     }
     if (this.bird && this.bird.active) {
@@ -377,7 +388,8 @@ export class GameSim {
         return;
       }
     }
-    if (this.stage === 'interior' && !p.hanging) {
+    // Touch/gamepad send action + strap together; keep the original context-sensitive strap fallback.
+    if (pressed.strap && this.stage === 'interior' && !p.hanging) {
       const strap = this._nearestStrap(p.x);
       if (strap) {
         this._grabStrap(strap);
@@ -725,7 +737,7 @@ export class GameSim {
       stage: this.stage,
       elapsed: this.elapsed,
       enemiesDefeated: this.enemiesDefeated,
-      medialunas: this.medialunas,
+      choripanes: this.choripanes,
     });
   }
 
@@ -1018,9 +1030,10 @@ export class GameSim {
     e.grounded = false;
     let dir = e.x <= p.x ? -1 : 1;
     if (method === 'bird') {
-      e.vx = (this.releasedBird?.vx ?? -RELEASED_BIRD_SPEED) * 0.45 - 1.5;
+      const birdVx = this.releasedBird?.vx ?? -RELEASED_BIRD_SPEED;
+      dir = birdVx >= 0 ? 1 : -1;
+      e.vx = dir * (Math.abs(birdVx) * 0.45 + 1.5);
       e.vy = 5.5;
-      dir = -1;
     } else if (method === 'stomp') {
       e.vx = (p.facing || -1) * 2.5;
       e.vy = 5.8;
@@ -1055,6 +1068,8 @@ export class GameSim {
         this.projectiles.splice(i, 1);
         continue;
       }
+      // Hanging from a strap leaves the player out of reach of every thrown nut; only ghosts can strike.
+      if (p.hanging) continue;
       const cx = clamp(q.x, p.x - PLAYER_HALF_W, p.x + PLAYER_HALF_W);
       const cy = clamp(q.y, p.y, p.y + h);
       const dx = q.x - cx;
@@ -1083,7 +1098,8 @@ export class GameSim {
     b.x += b.vx * dt;
     b.age += dt;
     const limit = this.stage === 'roof' ? this.level.roof.exitX - 3 : this.level.interior.exitX - 3;
-    if (b.age > 3.2 || b.hits >= RELEASED_BIRD_HITS || b.x < limit || b.x < this.player.x - 36) {
+    const rightLimit = this.stage === 'roof' ? ROOF_START_X + 3 : INTERIOR_MAX_X + 8;
+    if (b.age > 3.2 || b.hits >= RELEASED_BIRD_HITS || b.x < limit || b.x > rightLimit || Math.abs(b.x - this.player.x) > 36) {
       this.releasedBird = null;
       return;
     }
@@ -1155,9 +1171,9 @@ export class GameSim {
         points = SCORE.mate * this.multiplier;
         this._emit('pickup', { kind: 'mate', x: pu.x, y: pu.y, points, combo: this.combo, multiplier: this.multiplier, healed });
       } else {
-        this.medialunas += 1;
-        points = SCORE.medialuna * this.multiplier;
-        this._emit('pickup', { kind: 'medialuna', x: pu.x, y: pu.y, points, combo: this.combo, multiplier: this.multiplier });
+        this.choripanes += 1;
+        points = SCORE.choripan * this.multiplier;
+        this._emit('pickup', { kind: 'choripan', x: pu.x, y: pu.y, points, combo: this.combo, multiplier: this.multiplier });
       }
       this.pickupsCollected += 1;
       this.score += points;
@@ -1315,7 +1331,7 @@ export class GameSim {
       multiplier: this.multiplier,
       maxCombo: this.maxCombo,
       enemiesDefeated: this.enemiesDefeated,
-      medialunas: this.medialunas,
+      choripanes: this.choripanes,
       mates: this.mates,
       pickupsCollected: this.pickupsCollected,
       birdsCaught: this.birdsCaught,

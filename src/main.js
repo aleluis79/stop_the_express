@@ -1,6 +1,5 @@
 import '@fontsource/bungee/latin-400.css';
 import '@fontsource-variable/archivo/index.css';
-import './styles/main.css';
 import * as THREE from 'three';
 import { GameSim } from './game/sim.js';
 import { GameView } from './render/world.js';
@@ -163,11 +162,11 @@ function cacheEls() {
     'btn-howto', 'btn-settings', 'btn-records', 'btn-resume', 'btn-pause-restart', 'btn-pause-howto', 'btn-pause-settings', 'btn-pause-menu',
     'pause-score', 'pause-stage', 'pause-time',
     'victory-kicker', 'victory-grade-label', 'victory-grade-desc', 'victory-best', 'victory-base', 'victory-time-bonus', 'victory-perfect-bonus',
-    'victory-total', 'victory-time', 'victory-enemies', 'victory-medialunas', 'victory-combo', 'victory-hearts', 'victory-round',
+    'victory-total', 'victory-time', 'victory-enemies', 'victory-choripanes', 'victory-combo', 'victory-hearts', 'victory-round',
     'victory-medals', 'btn-next-service', 'btn-victory-menu',
     'gameover-sub', 'gameover-grade-label', 'gameover-grade-desc', 'gameover-best', 'gameover-score', 'gameover-best-label',
-    'gameover-best-score', 'gameover-stage', 'gameover-enemies', 'gameover-medialunas', 'gameover-time', 'btn-retry', 'btn-gameover-menu',
-    'set-music', 'set-music-out', 'set-sfx', 'set-sfx-out', 'set-shake', 'set-flash', 'set-quality',
+    'gameover-best-score', 'gameover-stage', 'gameover-enemies', 'gameover-choripanes', 'gameover-time', 'btn-retry', 'btn-gameover-menu',
+    'set-music', 'set-music-out', 'set-sfx', 'set-sfx-out', 'set-shake', 'set-flash', 'set-fullscreen', 'set-fullscreen-note', 'set-quality',
     'record-cards', 'records-medals', 'medals-count', 'touch-controls', 'loading-train',
   ];
   for (const id of ids) els[toCamel(id)] = $(id);
@@ -289,6 +288,12 @@ function bindUI() {
     applySettingsToRuntime();
     audio.sfx('ui');
   });
+  els.setFullscreen.addEventListener('change', () => {
+    audio.sfx('ui');
+    setFullscreen(els.setFullscreen.checked);
+  });
+  document.addEventListener('fullscreenchange', syncFullscreenUI);
+  document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
   els.setQuality.addEventListener('change', () => {
     save.updateSettings({ quality: els.setQuality.value });
     applySettingsToRuntime();
@@ -345,6 +350,48 @@ function effectiveReduceMotion() {
   return REDUCED_MOTION;
 }
 
+function fullscreenSupported() {
+  const root = document.documentElement;
+  const enabled = document.fullscreenEnabled ?? document.webkitFullscreenEnabled;
+  return Boolean(root && (root.requestFullscreen || root.webkitRequestFullscreen) && enabled !== false);
+}
+
+function isFullscreen() {
+  return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+}
+
+function syncFullscreenUI() {
+  if (!els.setFullscreen) return;
+  const supported = fullscreenSupported();
+  els.setFullscreen.disabled = !supported;
+  els.setFullscreen.checked = isFullscreen();
+  if (els.setFullscreenNote) {
+    els.setFullscreenNote.textContent = supported ? 'Ocupá toda la pantalla · atajo F' : 'No disponible en este navegador';
+  }
+}
+
+async function setFullscreen(enabled) {
+  const root = document.documentElement;
+  if (!fullscreenSupported()) {
+    syncFullscreenUI();
+    return;
+  }
+  try {
+    if (enabled) {
+      if (!isFullscreen()) {
+        if (root.requestFullscreen) await root.requestFullscreen();
+        else await root.webkitRequestFullscreen();
+      }
+    } else if (isFullscreen()) {
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else await document.webkitExitFullscreen();
+    }
+  } catch {
+    /* the browser can reject the request without a user gesture or on some embeds */
+  }
+  syncFullscreenUI();
+}
+
 function applySettingsToRuntime() {
   if (!save || !view) return;
   const s = save.data.settings;
@@ -364,6 +411,7 @@ function syncSettingsUI() {
   els.setShake.checked = Boolean(s.reduceShake);
   els.setFlash.checked = Boolean(s.reduceFlash);
   els.setQuality.value = s.quality;
+  syncFullscreenUI();
 }
 
 // ============================================================================
@@ -595,7 +643,7 @@ function showVictory() {
     score: sim.score,
     time: sim.elapsed,
     cleared: true,
-    medialunas: sim.medialunas,
+    choripanes: sim.choripanes,
   });
   const newMedals = save.unlockMedals(sim.medals);
   const grade = gradeForRun({
@@ -615,7 +663,7 @@ function showVictory() {
   els.victoryTotal.textContent = formatScore(sim.score);
   els.victoryTime.textContent = formatTime(sim.elapsed);
   els.victoryEnemies.textContent = String(sim.enemiesDefeated);
-  els.victoryMedialunas.textContent = String(sim.medialunas);
+  els.victoryChoripanes.textContent = String(sim.choripanes);
   els.victoryCombo.textContent = `x${sim.maxCombo}`;
   els.victoryHearts.textContent = `${sim.hearts}/${sim.maxHearts}`;
   els.victoryRound.textContent = String(serviceNo);
@@ -657,7 +705,7 @@ function showGameOver() {
     score: sim.score,
     time: sim.elapsed,
     cleared: false,
-    medialunas: sim.medialunas,
+    choripanes: sim.choripanes,
   });
   const grade = gradeForRun({ cleared: false });
   const diff = DIFFICULTIES[sim.difficulty];
@@ -669,7 +717,7 @@ function showGameOver() {
   els.gameoverBestScore.textContent = formatScore(save.data.best[sim.difficulty].score);
   els.gameoverStage.textContent = `${STAGE_LABELS[sim.stage]} · ${stageDetail(sim)}`;
   els.gameoverEnemies.textContent = String(sim.enemiesDefeated);
-  els.gameoverMedialunas.textContent = String(sim.medialunas);
+  els.gameoverChoripanes.textContent = String(sim.choripanes);
   els.gameoverTime.textContent = formatTime(sim.elapsed);
   els.gameoverSub.textContent =
     sim.stage === 'roof'
@@ -735,12 +783,12 @@ function hintForSim(sim) {
   }
   if (sim.stage === 'interior') {
     if (sim.hasBird) return 'E: lanzá el chimango por el vagón';
-    if (p.hanging) return 'Colgado: los Rojos pasan abajo · Espacio o S para soltarte';
+    if (p.hanging) return 'Colgado: las tuercas no te hacen nada, solo los espectros pueden tocarte · Espacio o S para soltarte';
     if (sim.bird && sim.bird.active) return 'E cuando pase cerca: atrapá el chimango';
     const strap = nearestStrap(sim);
     const enemyNear = typeof sim._enemyInKickRange === 'function' ? sim._enemyInKickRange() : false;
-    if (strap && !enemyNear) return 'E junto a la argolla: colgarse · cuidado con los espectros rojos';
-    return 'S: agacharse · saltá las tuercas bajas · E: patear Rojos o colgarse';
+    if (strap && !enemyNear) return 'C junto a la argolla: colgarse · cuidado con los espectros rojos';
+    return 'S: agacharse · saltá las tuercas bajas · E: patear Rojos · C: colgarse';
   }
   if (sim.stage === 'engine') {
     if (!sim.hasKey) return 'Saltá y agarrá la llave dorada · esquivá el perno saltarín';
@@ -899,6 +947,9 @@ function updatePrompt() {
   els.worldPrompt.hidden = false;
   els.worldPrompt.style.left = `${Math.round(x)}px`;
   els.worldPrompt.style.top = `${Math.round(y)}px`;
+  const keyEl = els.worldPrompt.querySelector('.keycap');
+  const keyLabel = label === 'COLGARSE' ? 'C' : 'E';
+  if (keyEl.textContent !== keyLabel) keyEl.textContent = keyLabel;
   const labelEl = els.worldPrompt.querySelector('.prompt-label');
   if (labelEl.textContent !== label) labelEl.textContent = label;
 }
@@ -945,7 +996,7 @@ function showBannerForStage(stage, round, initial = false) {
         ? {
             kicker: 'TRAMO 2 DE 3',
             title: 'INTERIOR',
-            sub: 'E en las argollas para colgarte. Cuidado con los espectros rojos.',
+            sub: 'C en las argollas para colgarte. Cuidado con los espectros rojos.',
           }
         : {
             kicker: 'TRAMO FINAL',
@@ -1067,7 +1118,7 @@ function handleSimEvents(events) {
           audio.sfx('pickup', { kind: 'mate', combo: ev.combo });
         } else {
           popupAtWorld(ev.x, ev.y + 0.6, 0.25, `+${ev.points}`, ev.multiplier >= 3 ? 'big' : '');
-          audio.sfx('pickup', { kind: 'medialuna', combo: ev.combo });
+          audio.sfx('pickup', { kind: 'choripan', combo: ev.combo });
         }
         view.addTrauma(0.05);
         break;
@@ -1269,6 +1320,13 @@ function onKeyDown(e) {
     }
   }
   if (state.modal) return;
+  if (e.code === 'KeyF' && !e.repeat) {
+    if (fullscreenSupported()) {
+      e.preventDefault();
+      setFullscreen(!isFullscreen());
+    }
+    return;
+  }
   if (state.screen === 'playing' && GAME_KEYS.has(e.code)) {
     e.preventDefault();
   }

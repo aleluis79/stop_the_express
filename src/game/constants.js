@@ -110,7 +110,7 @@ export const RELEASED_BIRD_HITS = 2;
 export const PICKUP_RADIUS = 0.92;
 
 export const SCORE = {
-  medialuna: 50,
+  choripan: 50,
   mate: 150,
   kick: 100,
   stomp: 150,

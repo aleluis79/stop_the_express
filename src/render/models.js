@@ -329,35 +329,52 @@ export function createHatchSign(assets, x) {
 
 // ================================================================== pickups
 export function createPickupAssets() {
-  const medialunaMat = std('#d8953e', { roughness: 0.48, metalness: 0.04, emissive: '#8f5214', emissiveIntensity: 0.45 });
-  const glazeMat = std('#ffe3a2', { roughness: 0.35, metalness: 0.02, emissive: '#ffca6a', emissiveIntensity: 0.55 });
-  const arc = Math.PI * 1.15;
-  const torus = new THREE.TorusGeometry(0.255, 0.105, 8, 22, arc);
-  const glaze = new THREE.TorusGeometry(0.255, 0.03, 6, 18, arc * 0.82);
-  const tipGeo = new THREE.SphereGeometry(0.105, 8, 6);
+  const breadMat = std('#d9a45b', { roughness: 0.7, metalness: 0.02, emissive: '#744516', emissiveIntensity: 0.28 });
+  const crustMat = std('#b97531', { roughness: 0.78, metalness: 0.02, emissive: '#5e3410', emissiveIntensity: 0.24 });
+  const sausageMat = std('#8f2f1d', { roughness: 0.48, metalness: 0.06, emissive: '#481008', emissiveIntensity: 0.42 });
+  const charMat = std('#34140d', { roughness: 0.72, metalness: 0.02 });
+  const sauceMat = std('#6fa83a', { roughness: 0.52, metalness: 0.02, emissive: '#2c4a12', emissiveIntensity: 0.36 });
+  const breadBottom = new RoundedBoxGeometry(0.78, 0.15, 0.36, 3, 0.07);
+  const breadTop = new RoundedBoxGeometry(0.78, 0.16, 0.36, 3, 0.075);
+  const sausage = new THREE.CapsuleGeometry(0.095, 0.62, 6, 14);
+  const charMark = new THREE.BoxGeometry(0.025, 0.03, 0.19);
+  const sauce = new THREE.SphereGeometry(0.055, 8, 6);
+  const score = new THREE.BoxGeometry(0.065, 0.025, 0.26);
   const gourdMat = std('#8a4a2b', { roughness: 0.55, metalness: 0.05, emissive: '#3a1a08', emissiveIntensity: 0.25 });
   const silver = std('#d8e0e6', { roughness: 0.25, metalness: 0.9 });
   const yerba = std('#6f9340', { roughness: 0.85, emissive: '#293d10', emissiveIntensity: 0.2 });
   const glowMats = {
-    medialuna: new THREE.SpriteMaterial({ map: glowTexture(), color: '#ffc85a', transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }),
+    choripan: new THREE.SpriteMaterial({ map: glowTexture(), color: '#ffb85c', transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }),
     mate: new THREE.SpriteMaterial({ map: glowTexture(), color: '#7fe4ff', transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }),
   };
-  return { torus, glaze, tipGeo, medialunaMat, glazeMat, gourdMat, silver, yerba, glowMats, arc };
+  return { breadBottom, breadTop, sausage, charMark, sauce, score, breadMat, crustMat, sausageMat, charMat, sauceMat, gourdMat, silver, yerba, glowMats };
 }
 
-export function createMedialuna(assets, pickupAssets) {
+export function createChoripan(assets, pickupAssets) {
   const group = new THREE.Group();
   const body = new THREE.Group();
-  body.rotation.z = -Math.PI * 0.38;
-  body.add(mesh(pickupAssets.torus, pickupAssets.medialunaMat));
-  const glz = mesh(pickupAssets.glaze, pickupAssets.glazeMat, { z: 0.085, cast: false });
-  body.add(glz);
-  for (const a of [0, pickupAssets.arc]) {
-    body.add(mesh(pickupAssets.tipGeo, pickupAssets.medialunaMat, { x: Math.cos(a) * 0.255, y: Math.sin(a) * 0.255, cast: false }));
+  body.rotation.z = -0.1;
+  // crusty roll split around a grilled chorizo with chimichurri
+  body.add(mesh(pickupAssets.breadBottom, pickupAssets.breadMat, { y: -0.14 }));
+  body.add(mesh(pickupAssets.sausage, pickupAssets.sausageMat, { y: -0.005, rz: Math.PI / 2 }));
+  for (const dx of [-0.22, 0, 0.22]) {
+    body.add(mesh(pickupAssets.charMark, pickupAssets.charMat, { x: dx, y: 0.085, z: 0, cast: false }));
+  }
+  body.add(mesh(pickupAssets.breadTop, pickupAssets.breadMat, { y: 0.16, z: -0.01, rz: -0.03 }));
+  for (const [dx, dz] of [
+    [-0.19, 0.13],
+    [-0.04, 0.1],
+    [0.13, 0.135],
+    [0.25, 0.08],
+  ]) {
+    body.add(mesh(pickupAssets.sauce, pickupAssets.sauceMat, { x: dx, y: 0.025, z: dz, sx: 1.15, sy: 0.72, cast: false }));
+  }
+  for (const dx of [-0.21, 0.02, 0.23]) {
+    body.add(mesh(pickupAssets.score, pickupAssets.crustMat, { x: dx, y: 0.245, z: 0, ry: 0.55 * (dx > 0 ? -1 : 1), cast: false }));
   }
   group.add(body);
-  const glow = new THREE.Sprite(pickupAssets.glowMats.medialuna);
-  glow.scale.setScalar(1.75);
+  const glow = new THREE.Sprite(pickupAssets.glowMats.choripan);
+  glow.scale.setScalar(1.8);
   glow.position.z = -0.12;
   group.add(glow);
   group.userData.body = body;
@@ -558,7 +575,7 @@ export function createCart(assets) {
     wg.rotateX(Math.PI / 2);
     group.add(mesh(wg, dark, { x, y: 0.105, z, cast: false }));
   }
-  // little tray of medialunas on top
+  // little tray of choripanes on top
   const tray = mesh(new THREE.CylinderGeometry(0.2, 0.18, 0.035, 12), gold, { y: 0.8, x: 0.12, cast: false });
   group.add(tray);
   for (const [dx, dz] of [
@@ -566,12 +583,12 @@ export function createCart(assets) {
     [0.04, -0.04],
     [0.16, 0.05],
   ]) {
-    const cro = assets.pickupAssets ? createMedialuna(assets, assets.pickupAssets) : null;
-    if (cro) {
-      cro.scale.setScalar(0.36);
-      cro.position.set(0.12 + dx, 0.9, dz);
-      cro.userData.glow.visible = false;
-      group.add(cro);
+    const choripan = assets.pickupAssets ? createChoripan(assets, assets.pickupAssets) : null;
+    if (choripan) {
+      choripan.scale.setScalar(0.36);
+      choripan.position.set(0.12 + dx, 0.9, dz);
+      choripan.userData.glow.visible = false;
+      group.add(choripan);
     }
   }
   return group;
@@ -772,7 +789,7 @@ export function createRojo(assets) {
   return makeCharacterRig('rojo', assets);
 }
 
-/** Pose a rig. mode: idle | run | jump | fall | duck | kick | hang | windup | throw | flying | cheer. */
+/** Pose a rig. mode: idle | run | jump | fall | duck | kick | hang | hangKick | windup | throw | flying | cheer. */
 export function poseCharacter(rig, mode, t, opts = {}) {
   const u = rig.userData;
   const { body, upper, head, armL, armR, legL, legR } = u;
@@ -855,6 +872,17 @@ export function poseCharacter(rig, mode, t, opts = {}) {
       armL.rotation.set(0.42, 0, Math.PI * 0.99);
       armR.rotation.set(-0.42, 0, Math.PI * 0.99);
       head.rotation.z = -0.05;
+      break;
+    }
+    case 'hangKick': {
+      // keep both hands on the strap while the kicking leg snaps forward
+      body.position.y = 0.55;
+      body.rotation.z = -0.18;
+      legL.rotation.z = 1.78;
+      legR.rotation.z = -0.24;
+      armL.rotation.set(0.42, 0, Math.PI * 0.99);
+      armR.rotation.set(-0.42, 0, Math.PI * 0.99);
+      head.rotation.z = 0.1;
       break;
     }
     case 'windup': {

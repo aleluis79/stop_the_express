@@ -6,13 +6,14 @@ export const KEY_BINDINGS = [
   { id: 'jump', label: 'Espacio / W / ↑', keys: ['Space', 'KeyW', 'ArrowUp'] },
   { id: 'duck', label: '↓ / S', keys: ['ArrowDown', 'KeyS'] },
   { id: 'action', label: 'E / J / X', keys: ['KeyE', 'KeyJ', 'KeyX'] },
+  { id: 'strap', label: 'C', keys: ['KeyC'] },
 ];
 
 const ACTION_BY_KEY = new Map();
 for (const binding of KEY_BINDINGS) for (const code of binding.keys) ACTION_BY_KEY.set(code, binding.id);
 
 export function emptyActions() {
-  return { left: false, right: false, up: false, down: false, action: false };
+  return { left: false, right: false, up: false, down: false, action: false, strap: false };
 }
 
 /** Maps a set/array of KeyboardEvent.code values into the simulation action shape. */
@@ -34,6 +35,7 @@ export function displayKeyFor(action) {
   if (action === 'up') return 'Espacio / W / ↑';
   if (action === 'down' || action === 'duck') return 'S / ↓';
   if (action === 'action') return 'E';
+  if (action === 'strap') return 'C';
   return KEY_BINDINGS.find((b) => b.id === action)?.label ?? '';
 }
 
@@ -84,8 +86,13 @@ export class InputController {
   poll() {
     const actions = actionsFromKeys(this.keys);
     for (const key of Object.keys(actions)) actions[key] = actions[key] || this.touch[key];
+    // Touch and gamepad keep a single context-sensitive button: it can still grab straps.
+    actions.strap = actions.strap || this.touch.action;
     const pad = this._gamepad();
-    if (pad) for (const key of Object.keys(actions)) actions[key] = actions[key] || pad[key];
+    if (pad) {
+      for (const key of Object.keys(actions)) actions[key] = actions[key] || pad[key];
+      actions.strap = actions.strap || pad.action;
+    }
     return actions;
   }
 

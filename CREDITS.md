@@ -51,7 +51,7 @@ Importados sin modificar desde `pixelfx/fx/...` en `src/render/fx.js`:
 
 | Efecto | Momento de uso |
 |---|---|
-| `pickups/collect-burst` | Recoger medialunas, mates y la llave dorada |
+| `pickups/collect-burst` | Recoger choripanes, mates y la llave dorada |
 | `impacts/crit-hit` | Patadas y pisotones a Rojos |
 | `impacts/hit-spark` | Impactos de chimango |
 | `ui/combo-counter` | Al alcanzar el multiplicador máximo x5 (tarjeta “x5 COMBO”) |
@@ -71,7 +71,7 @@ Se cargan localmente desde el bundle (no hay pedidos a Google Fonts ni a CDNs ex
 
 Salvo los 8 MP3 de `public/audio/music/`, no hay archivos de imagen, modelo, audio ni video externos en `public/` ni en `src/`: el contenido visual y los SFX se generan en tiempo de ejecución.
 
-- **Modelos low-poly:** `src/render/models.js` (coches, locomotora, coche observación, Rojos, guarda, chimango, medialuna, mate, tuerca, perno, llave, espectro, carrito de café, argollas, cabina).
+- **Modelos low-poly:** `src/render/models.js` (coches, locomotora, coche observación, Rojos, guarda, chimango, choripán, mate, tuerca, perno, llave, espectro, carrito de café, argollas, cabina).
 - **Texturas:** `src/render/textures.js` (livery de coches y locomotora, paredes interiores, carteles de estación, cielo costero, cuadro de instrumentos, edificios, campos, carteles de “MAR DEL PLATA”, etc.).
 - **Escenario:** `src/render/backdrop.js` (vías, durmientes, campos con surcos, árboles instanciados, molinos, estancias, silos, vacas, palmeras, pueblos, ciudad y mar).
 - **Cielo:** shader GLSL original en `src/render/world.js`.

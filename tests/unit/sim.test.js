@@ -408,8 +408,42 @@ describe('GameSim — roof stage', () => {
     expect(sim.releasedBird).toBeNull();
   });
 
-  it('collects medialunas, builds a combo multiplier, heals with a mate and lets the combo expire', () => {
-    const [p1, p2] = sim.pickups.filter((p) => p.kind === 'medialuna');
+  it('releases the chimango toward the direction the guard is facing', () => {
+    const foe = (x, id) =>
+      Object.assign(Object.create(null), {
+        id,
+        kind: 'roofThrower',
+        active: true,
+        state: 'idle',
+        x,
+        y: ROOF_Y,
+        vx: 0,
+        vy: 0,
+        spin: 0,
+        dir: 1,
+        speed: 0,
+        throwTimer: 99,
+        windup: 0,
+        flyTimer: 0,
+        hitCooldown: 0,
+        standX: x,
+      });
+    const px = sim.player.x;
+    sim.hasBird = true;
+    sim.player.facing = 1;
+    const behind = foe(px + 3.0, 911);
+    const ahead = foe(px - 3.0, 912);
+    sim.enemies.push(behind, ahead);
+    pulse(sim, 'action');
+    expect(sim.releasedBird.vx).toBeGreaterThan(0);
+    expect(sim.releasedBird.x).toBeGreaterThan(px);
+    run(sim, 60, NONE);
+    expect(behind.state).toBe('flying');
+    expect(ahead.state).toBe('idle');
+  });
+
+  it('collects choripanes, builds a combo multiplier, heals with a mate and lets the combo expire', () => {
+    const [p1, p2] = sim.pickups.filter((p) => p.kind === 'choripan');
     Object.assign(p1, { x: sim.player.x, y: ROOF_Y + 0.8, collected: false });
     Object.assign(p2, { x: 20, y: ROOF_Y + 0.8, collected: false });
     sim.step(DT, NONE);
@@ -472,10 +506,12 @@ describe('GameSim — interior stage', () => {
     expect(sim.ghosts.length).toBeGreaterThan(0);
   });
 
-  it('grabs a strap with the action key, hangs safely above floor enemies and drops on jump', () => {
+  it('grabs a strap with C (not E), hangs safely above floor enemies and drops on jump', () => {
     const strap = sim.level.interior.straps.find((s) => s.x < -1);
     Object.assign(sim.player, { x: strap.x + 0.2, y: FLOOR_Y, grounded: true, invuln: 0 });
     pulse(sim, 'action');
+    expect(sim.player.hanging).toBe(false);
+    pulse(sim, 'strap');
     expect(sim.player.hanging).toBe(true);
     expect(sim.player.y).toBeCloseTo(HANG_Y, 5);
     expect(sim.player.x).toBeCloseTo(strap.x, 5);
@@ -511,7 +547,7 @@ describe('GameSim — interior stage', () => {
 
     const strap = sim.level.interior.straps.find((s) => s.x < -1);
     Object.assign(sim.player, { x: strap.x, y: FLOOR_Y, vy: 0, grounded: true, invuln: 0 });
-    pulse(sim, 'action');
+    pulse(sim, 'strap');
     expect(sim.player.hanging).toBe(true);
     Object.assign(ghost, { baseX: strap.x, amp: 0, baseY: 4.05, speed: 1, phase: 0 });
     sim.step(DT, NONE);
@@ -546,7 +582,7 @@ describe('GameSim — interior stage', () => {
     expect(sim2.player.x).toBeLessThan(cart.x - 1);
   });
 
-  it('interior high projectiles are dodged by ducking and low ones by hanging or jumping', () => {
+  it('interior high projectiles are dodged by ducking and hit a standing player', () => {
     const px = sim.player.x;
     sim.projectiles.push({ x: px - 0.05, y: FLOOR_Y + 1.3, vx: 0, vy: 0, kind: 'high', radius: 0.22, life: 2 });
     sim.step(DT, IN({ down: true }));
@@ -557,6 +593,26 @@ describe('GameSim — interior stage', () => {
     sim.projectiles.push({ x: px - 0.05, y: FLOOR_Y + 1.3, vx: 0, vy: 0, kind: 'high', radius: 0.22, life: 2 });
     sim.step(DT, NONE);
     expect(sim.hearts).toBe(DIFFICULTIES.guarda.hearts - 1);
+  });
+
+  it('while hanging, projectiles pass harmlessly and only ghosts can strike the player', () => {
+    const strap = sim.level.interior.straps.find((s) => s.x < -1);
+    Object.assign(sim.player, { x: strap.x + 0.2, y: FLOOR_Y, vx: 0, vy: 0, grounded: true, invuln: 0 });
+    pulse(sim, 'strap');
+    expect(sim.player.hanging).toBe(true);
+    const hearts0 = sim.hearts;
+    const px = sim.player.x;
+    sim.projectiles.push({ x: px, y: HANG_Y + 0.8, vx: 0, vy: 0, kind: 'high', radius: 0.3, life: 2 });
+    sim.projectiles.push({ x: px, y: FLOOR_Y + 1.3, vx: 0, vy: 0, kind: 'low', radius: 0.3, life: 2 });
+    run(sim, 3, NONE);
+    expect(sim.hearts).toBe(hearts0);
+    expect(sim.player.hanging).toBe(true);
+
+    const ghost = sim.ghosts[0];
+    Object.assign(ghost, { baseX: px, amp: 0, baseY: 4.05, speed: 1, phase: 0 });
+    sim.step(DT, NONE);
+    expect(sim.player.hanging).toBe(false);
+    expect(sim.hearts).toBe(hearts0 - 1);
   });
 
   it('front walkers approach, wind up and throw at the player', () => {

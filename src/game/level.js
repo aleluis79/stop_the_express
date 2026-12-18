@@ -111,12 +111,12 @@ function buildRoofPickups(rng, diffId) {
     pickups.push({ id: `rp${id++}`, kind, x: r2(x), y: r2(y), collected: false, ...extra });
   };
 
-  // 1. Every gap has a little arc of medialunas that rewards a confident jump.
+  // 1. Every gap has a little arc of choripanes that rewards a confident jump.
   for (let k = 0; k < ROOF_CARS - 1; k++) {
     const gapCenter = roofCarStart(k) - CAR_LEN - CAR_GAP / 2;
-    add('medialuna', gapCenter - 0.85, ROOF_Y + 1.9, { overGap: true });
-    add('medialuna', gapCenter, ROOF_Y + 2.45, { overGap: true });
-    add('medialuna', gapCenter + 0.85, ROOF_Y + 1.9, { overGap: true });
+    add('choripan', gapCenter - 0.85, ROOF_Y + 1.9, { overGap: true });
+    add('choripan', gapCenter, ROOF_Y + 2.45, { overGap: true });
+    add('choripan', gapCenter + 0.85, ROOF_Y + 1.9, { overGap: true });
   }
 
   // 2. One pattern per carriage roof (bridges are world objects that travel over the train now,
@@ -130,10 +130,10 @@ function buildRoofPickups(rng, diffId) {
     if (width >= 4.8 && rng.chance(0.62)) {
       const spacing = Math.min(1.3, (width - 0.8) / 4);
       const heights = [1.45, 2.0, 2.35, 2.0, 1.45];
-      for (let i = 0; i < 5; i++) add('medialuna', center + (i - 2) * spacing, ROOF_Y + heights[i]);
+      for (let i = 0; i < 5; i++) add('choripan', center + (i - 2) * spacing, ROOF_Y + heights[i]);
     } else {
       const count = 4;
-      for (let i = 0; i < count; i++) add('medialuna', center + (i - (count - 1) / 2) * 1.05, ROOF_Y + 0.78);
+      for (let i = 0; i < count; i++) add('choripan', center + (i - (count - 1) / 2) * 1.05, ROOF_Y + 0.78);
     }
   }
 
@@ -164,12 +164,12 @@ function buildInteriorPickups(carts, rng, diffId) {
       if (!madeArc && iv.width >= 4.8 && rng.chance(0.55)) {
         const spacing = Math.min(1.25, (iv.width - 0.8) / 4);
         const heights = [1.45, 1.95, 2.3, 1.95, 1.45];
-        for (let i = 0; i < 5; i++) add('medialuna', center + (i - 2) * spacing, FLOOR_Y + heights[i]);
+        for (let i = 0; i < 5; i++) add('choripan', center + (i - 2) * spacing, FLOOR_Y + heights[i]);
         madeArc = true;
       } else if (iv.width >= 1.8) {
         const count = Math.max(2, Math.min(4, Math.floor(iv.width / 1.05)));
         for (let i = 0; i < count; i++) {
-          add('medialuna', center + (i - (count - 1) / 2) * 1.05, FLOOR_Y + 0.78);
+          add('choripan', center + (i - (count - 1) / 2) * 1.05, FLOOR_Y + 0.78);
         }
       }
     }

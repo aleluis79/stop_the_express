@@ -21,7 +21,7 @@ export function defaultSaveData() {
       guarda: { score: 0, time: 0, services: 0 },
       sinfrenos: { score: 0, time: 0, services: 0 },
     },
-    stats: { runs: 0, cleared: 0, totalScore: 0, totalMedialunas: 0 },
+    stats: { runs: 0, cleared: 0, totalScore: 0, totalChoripanes: 0 },
     medals: [],
     lastDifficulty: 'guarda',
   };
@@ -47,7 +47,13 @@ function sanitize(raw) {
     best[id] = { score: nonNeg(b.score), time: nonNeg(b.time), services: nonNeg(b.services) };
   }
 
-  const stats = { ...base.stats, ...(raw.stats && typeof raw.stats === 'object' ? raw.stats : {}) };
+  // Migrate saves from the old medialunas counter.
+  const rawStats = raw.stats && typeof raw.stats === 'object' ? { ...raw.stats } : {};
+  if (rawStats.totalChoripanes === undefined && rawStats.totalMedialunas !== undefined) {
+    rawStats.totalChoripanes = rawStats.totalMedialunas;
+  }
+  delete rawStats.totalMedialunas;
+  const stats = { ...base.stats, ...rawStats };
   for (const k of Object.keys(base.stats)) stats[k] = nonNeg(stats[k]);
 
   const medals = Array.isArray(raw.medals) ? [...new Set(raw.medals.filter((m) => VALID_MEDALS.has(m)))] : [];
@@ -92,7 +98,7 @@ export function createSave(storage) {
         persist();
       }
     },
-    recordRun({ difficulty = data.lastDifficulty, score = 0, time = 0, cleared = false, medialunas = 0, scoreFactor = 1 } = {}) {
+    recordRun({ difficulty = data.lastDifficulty, score = 0, time = 0, cleared = false, choripanes = 0, scoreFactor = 1 } = {}) {
       const id = DIFFICULTY_ORDER.includes(difficulty) ? difficulty : 'guarda';
       const prev = data.best[id];
       const newBest = score > prev.score;
@@ -103,7 +109,7 @@ export function createSave(storage) {
 
       data.stats.runs += 1;
       data.stats.totalScore += Math.max(0, score);
-      data.stats.totalMedialunas += Math.max(0, medialunas);
+      data.stats.totalChoripanes += Math.max(0, choripanes);
       if (cleared) data.stats.cleared += 1;
       data.lastDifficulty = id;
       void scoreFactor;
@@ -122,8 +128,8 @@ export function createSave(storage) {
       if (fresh.length) persist();
       return fresh;
     },
-    recordMedialunas(count = 0) {
-      data.stats.totalMedialunas = nonNeg((data.stats.totalMedialunas ?? 0) + count);
+    recordChoripanes(count = 0) {
+      data.stats.totalChoripanes = nonNeg((data.stats.totalChoripanes ?? 0) + count);
       persist();
     },
   };

@@ -19,9 +19,9 @@ Es una variante con identidad argentina que conserva y amplía las reglas del or
 | 10 coches por el techo, 10 por dentro, locomotora | Idéntica estructura, con checkpoints por coche y transiciones cinematográficas |
 | Rojo con tupé, cuchillos, puentes bajos | Rojos con tupé, **tuercas** altas/bajas, **puentes que cruzan el tren** con cartel de aviso y “¡AGACHATE!”, persecuciones desde atrás |
 | Pájaros que se atrapan y se lanzan | **Chimangos**: atrapalos con `E` y lanzalos con `E`; despejan hasta dos Rojos |
-| Argollas colgantes y fantasmas | **Argollas** (`E` para colgarse) y **espectros rojos** que cuidan las argollas: si te tocan colgado, te tiran |
+| Argollas colgantes y fantasmas | **Argollas** (`C` para colgarse) y **espectros rojos** que cuidan las argollas: si te tocan colgado, te tiran |
 | Llave, perno saltarín y freno | **Cabina de la locomotora** con perno rebotando, llave dorada y palanca de freno roja |
-| Puntaje arcade | **Combo hasta x5**, medialunas, mates que curan, bonus por tiempo y por servicio sin rasguños, **7 medallas** y récords por dificultad |
+| Puntaje arcade | **Combo hasta x5**, choripanes, mates que curan, bonus por tiempo y por servicio sin rasguños, **7 medallas** y récords por dificultad |
 | — | **3 dificultades**, **servicios encadenados** (306, 307…), calidad gráfica configurable, táctil, guardado local |
 
 ---
@@ -38,6 +38,7 @@ Es una variante con identidad argentina que conserva y amplía las reglas del or
 | Saltar (mantené para saltar más alto) | `Espacio`, `W` o `↑` | **SALTAR** | `A` |
 | Agacharte / soltarte de la argolla | `S` o `↓` | **AGACHAR** | abajo / `B` |
 | Acción contextual | `E`, `J` o `X` | **ACCIÓN** | `X` / `B` |
+| Colgarse de la argolla (vagones) | `C` | **ACCIÓN** | `X` / `B` |
 | Pausa | `Esc` o `P` | botón ⏸ | — |
 
 `E` es contextual y prioriza lo urgente:
@@ -45,16 +46,17 @@ Es una variante con identidad argentina que conserva y amplía las reglas del or
 1. Si hay un Rojo a distancia de patada → **patada** (aunque lleves un chimango o pase un ave).
 2. Si llevás un chimango → **lanzarlo** por el techo o el vagón.
 3. Si un chimango pasa cerca → **atraparlo**.
-4. En los vagones, si hay una argolla cerca → **colgarse**.
-5. En la locomotora, junto al freno y con la llave → **frenar el tren**.
+4. En la locomotora, junto al freno y con la llave → **frenar el tren**.
+
+En los vagones, `C` junto a una argolla cuelga al guarda (en táctil y joystick el botón de acción mantiene esa función).
 
 ### Reglas de supervivencia
 
 - **Rojos:** los que están adelante te tiran tuercas y los que aparecen atrás te persiguen. Se pueden **patear** (`E`), **pisar desde arriba** o despejar con un **chimango**. Las tuercas **bajas se saltan**; las **altas se esquivan agachándose**.
 - **Puentes bajos (techos):** los puentes cruzan por encima del tren. Cuando pase el cartel de aviso amarillo y negro **¡PUENTE BAJO!**, mantené `S` hasta que el puente termine de pasar; el HUD también avisa con un aviso sonoro. Mientras el puente se aproxima o pasa, los Rojos no disparan (no hay trampas imposibles).
-- **Argollas y espectros (vagones):** `E` cerca de una argolla te cuelga: los Rojos pasan por abajo. Los espectros rojos patrullan las argollas; si tocás uno colgado, te sueltan y perdés una vida. Correr y saltar en el piso es seguro frente a ellos.
+- **Argollas y espectros (vagones):** `C` cerca de una argolla te cuelga: los Rojos pasan por abajo y sus tuercas no te lastiman. Los espectros rojos patrullan las argollas y son la única amenaza mientras estás colgado; si tocás uno, te sueltan y perdés una vida. Correr y saltar en el piso es seguro frente a ellos.
 - **Carritos de café:** se saltan de un salto; el nivel garantiza que dos carritos del mismo coche nunca queden demasiado juntos.
-- **Medialunas (+puntos) y mates (curan una vida):** suben el combo. El multiplicador llega a **x5**; al alcanzarlo se dispara la tarjeta pixel-art de combo.
+- **Choripanes (+puntos) y mates (curan una vida):** suben el combo. El multiplicador llega a **x5**; al alcanzarlo se dispara la tarjeta pixel-art de combo.
 - **Cabina final:** el perno rebota mientras patrulla entre el acceso y la palanca. Podés esquivarlo por timing o aguantar un golpe con la invulnerabilidad y llegar al freno.
 
 ### Dificultades
@@ -105,6 +107,7 @@ El build usa rutas relativas (`base: './'`), así que `dist/` se puede publicar 
 
 - **Música / efectos** con sliders (se aplican en vivo y se guardan).
 - **Reducir sacudida de cámara** y **reducir destellos**; también se respeta `prefers-reduced-motion`.
+- **Pantalla completa:** opción en Ajustes o atajo `F` (se sincroniza si salís con `Esc`).
 - **Calidad gráfica:** Automática, Alta (bloom + sombras 2048) o Rendimiento (sin bloom, sombras 1024, pixel ratio 1).
 - Objetivos táctiles grandes, foco visible, modales con `Esc`, etiquetas ARIA y leyendas contextuales en el HUD.
 - La pausa se activa con `Esc`/`P`, con el botón del HUD, o automáticamente al perder foco o cambiar de pestaña.
@@ -161,7 +164,7 @@ src/render/
   textures.js                  todas las texturas Canvas generadas por código
   fx.js                        capa de efectos pixelfx (480×270 + transición 320×180)
 public/audio/music/            8 pistas MP3 CC BY 4.0 + CREDITS.txt
-tests/unit/                    95 tests Vitest (8 archivos)
+tests/unit/                    98 tests Vitest (8 archivos)
 tests/e2e/playtest.mjs         playtest Playwright (78 checks) + autopilot
 tests/e2e/smoke-preview.mjs    smoke del build de producción (9 checks)
 docs/screenshots/              capturas para documentación
@@ -182,14 +185,14 @@ docs/screenshots/              capturas para documentación
 ## Tests y evidencia
 
 ```bash
-pnpm test          # 95 tests unitarios (Vitest, Node)
+pnpm test          # 98 tests unitarios (Vitest, Node)
 pnpm test:e2e      # 78 checks de navegador (Playwright + Chrome con GL por hardware)
 pnpm test:preview  # build + 9 checks sobre el bundle de producción
 ```
 
-### Unitarios — 95/95 ✅
+### Unitarios — 98/98 ✅
 
-Cubren: RNG determinista, generación de niveles (10+10 coches, saltos posibles, puentes y carritos alcanzables, presión creciente por dificultad/ronda, llave dentro del patrullaje y freno fuera), física del jugador (salto variable, coyote/buffer, agacharse, salto con `S` mantenido), huecos y checkpoints, puentes, patadas, pisotones, prioridad de `E` (Rojo vs. chimango), captura/liberación de chimangos, tuercas altas/bajas, invulnerabilidad, combos y multiplicador, mates, argollas y espectros, carritos, cabina final (llave, freno, perno), bonus, medallas, `nextService`, determinismo, guardado y mapeo de input. **Escenario viajero y puentes:** módulo positivo, cantidad de copias por capa, cobertura continua de la ventana de cámara a lo largo de 60 s simulados, desplazamiento en +x al acumular viaje, salto de wrap equivalente a un período, conservación de la posición mundial al mover la cámara y velocidades por estado (menú, juego, game over, victoria). **Puentes viajeros:** reloj de puentes y avance con la velocidad del tren, posición relativa del puente y de su cartel de aviso, daño a pie firme vs. agachado, ciclo de aviso/peligro que se limpia tras pasar, retención y cancelación de disparos enemigos con limpieza de tuercas en vuelo, ajuste por dificultad y ronda, reinicio del reloj en un nuevo servicio y congelamiento al ganar o perder. **Música:** catálogo de 8 pistas con metadatos de atribución y archivos reales presentes, playlists por modo, resolución de URLs con `base` relativa, arranque en el primer gesto, no-op en llamadas duplicadas, crossfade al cambiar de etapa, rotación por playlist, continuación sin reinicio de una pista compartida, salto automático cerca del final, loop de pista única, pausa/reanudación exacta, fallback ante errores de medios y hasta un test de integración de `AudioEngine` con un `AudioContext` simulado.
+Cubren: RNG determinista, generación de niveles (10+10 coches, saltos posibles, puentes y carritos alcanzables, presión creciente por dificultad/ronda, llave dentro del patrullaje y freno fuera), física del jugador (salto variable, coyote/buffer, agacharse, salto con `S` mantenido), huecos y checkpoints, puentes, patadas, pisotones, prioridad de `E` (Rojo vs. chimango) y `C` para argollas, captura/liberación de chimangos, tuercas altas/bajas, invulnerabilidad, combos y multiplicador, mates, argollas y espectros, carritos, cabina final (llave, freno, perno), bonus, medallas, `nextService`, determinismo, guardado y mapeo de input. **Escenario viajero y puentes:** módulo positivo, cantidad de copias por capa, cobertura continua de la ventana de cámara a lo largo de 60 s simulados, desplazamiento en +x al acumular viaje, salto de wrap equivalente a un período, conservación de la posición mundial al mover la cámara y velocidades por estado (menú, juego, game over, victoria). **Puentes viajeros:** reloj de puentes y avance con la velocidad del tren, posición relativa del puente y de su cartel de aviso, daño a pie firme vs. agachado, ciclo de aviso/peligro que se limpia tras pasar, retención y cancelación de disparos enemigos con limpieza de tuercas en vuelo, ajuste por dificultad y ronda, reinicio del reloj en un nuevo servicio y congelamiento al ganar o perder. **Música:** catálogo de 8 pistas con metadatos de atribución y archivos reales presentes, playlists por modo, resolución de URLs con `base` relativa, arranque en el primer gesto, no-op en llamadas duplicadas, crossfade al cambiar de etapa, rotación por playlist, continuación sin reinicio de una pista compartida, salto automático cerca del final, loop de pista única, pausa/reanudación exacta, fallback ante errores de medios y hasta un test de integración de `AudioEngine` con un `AudioContext` simulado.
 
 ### E2E — 78/78 ✅ (Chrome + ANGLE/GL, GPU NVIDIA RTX 5060, 1440×900)
 

@@ -3,7 +3,7 @@ import { emptyActions, actionsFromKeys, displayKeyFor, KEY_BINDINGS } from '../.
 
 describe('input mapping', () => {
   it('starts with every action released', () => {
-    expect(emptyActions()).toEqual({ left: false, right: false, up: false, down: false, action: false });
+    expect(emptyActions()).toEqual({ left: false, right: false, up: false, down: false, action: false, strap: false });
   });
 
   it('maps arrows and WASD to movement/jump/duck', () => {
@@ -16,22 +16,26 @@ describe('input mapping', () => {
     expect(actionsFromKeys(['KeyS']).down).toBe(true);
   });
 
-  it('maps action keys and ignores unknown keys', () => {
+  it('maps action keys and the dedicated strap key, ignoring unknown keys', () => {
     expect(actionsFromKeys(['KeyE']).action).toBe(true);
     expect(actionsFromKeys(['KeyJ']).action).toBe(true);
     expect(actionsFromKeys(['KeyX']).action).toBe(true);
+    expect(actionsFromKeys(['KeyC']).strap).toBe(true);
+    expect(actionsFromKeys(['KeyC']).action).toBe(false);
+    expect(actionsFromKeys(['KeyE']).strap).toBe(false);
     expect(actionsFromKeys(['KeyZ', 'F13'])).toEqual(emptyActions());
   });
 
   it('combines held keys', () => {
-    const a = actionsFromKeys(new Set(['ArrowLeft', 'Space', 'KeyE']));
-    expect(a).toEqual({ left: true, right: false, up: true, down: false, action: true });
+    const a = actionsFromKeys(new Set(['ArrowLeft', 'Space', 'KeyE', 'KeyC']));
+    expect(a).toEqual({ left: true, right: false, up: true, down: false, action: true, strap: true });
   });
 
   it('exposes display labels for the controls legend', () => {
-    expect(KEY_BINDINGS.length).toBeGreaterThanOrEqual(4);
+    expect(KEY_BINDINGS.length).toBeGreaterThanOrEqual(5);
     expect(displayKeyFor('left')).toMatch(/A|←/);
     expect(displayKeyFor('jump')).toMatch(/Espacio|W|↑/i);
     expect(displayKeyFor('action')).toMatch(/E/);
+    expect(displayKeyFor('strap')).toBe('C');
   });
 });
