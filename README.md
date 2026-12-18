@@ -87,6 +87,16 @@ Más imágenes en [`docs/screenshots/`](docs/screenshots): manual, móvil horizo
 
 ## Cómo correrlo
 
+### Demo online
+
+La demo se publica automáticamente en **GitHub Pages** al pushear a `main`:
+
+**https://aleluis79.github.io/stop_the_express/**
+
+El workflow [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) instala dependencias, corre los tests, compila `dist/` y lo despliega. Si el repositorio todavía no tiene Pages habilitado, en **Settings → Pages → Build and deployment** elegí **GitHub Actions** como origen (o dejá que el workflow lo configure).
+
+### En local
+
 Requisitos: **Node.js 22+** (probado con Node 26.12) y **pnpm 12**. Se recomienda Chrome/Edge/Firefox actualizados con aceleración por hardware.
 
 ```bash
